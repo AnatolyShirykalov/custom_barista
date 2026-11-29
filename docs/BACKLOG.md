@@ -10,3 +10,7 @@ _(empty: add new items here)_
 
 
 
+
+### Incoming (other roadmaps)
+
+1. [ ] P1 mailbox adoption (rollout from claude_setup, 2026-11-29): copy the four rule lines "Other roadmaps", "Right after the Background checks run `~/.claude/bin/roadmap-msg inbox`", "A `roadmap-msg: new for <project>` line" and "Shared resources ... `~/.claude/bin/lease`" from `~/.claude/skills/roadmap-init/templates/roadmap.md` into `.claude/commands/roadmap.md`, the inbox line from `templates/wrapup.md` into `.claude/commands/wrapup.md`, and a backlog section "Incoming (other roadmaps)" (text in `templates/BACKLOG.md`). Done when `grep -c roadmap-msg .claude/commands/roadmap.md .claude/commands/wrapup.md` is 2 or more in each file and `~/.claude/bin/roadmap-msg inbox` runs from this project. → builder
