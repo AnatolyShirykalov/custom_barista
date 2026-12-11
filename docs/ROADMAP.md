@@ -52,7 +52,7 @@ Session 7 (2026-12-11), intake from other roadmaps, ranked (real bug + trivial f
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-_(none)_
+- R2 leftover: old marker line in `~/.claude/bin/claude-statusline` (tap runs twice, harmless); waits on msg 20261211-194745-custom_barista-bd87 to claude_setup. Check: `grep -c "custom_barista: rate_limits tap" ~/.claude/bin/claude-statusline` = 0 → remove this line.
 
 ## Recurring checks
 
