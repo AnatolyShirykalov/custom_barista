@@ -203,3 +203,5 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 ## 2026-12-11 Docs freshness
 - CLAUDE.md: added install.sh statusline.d rl-tap conf (R2) and ddcutil detect serialise/cache (H14). working-agreements.md: 93 lines (cap 150), dangling [[one-at-a-time]] now [[parallel-ok]], recurring-checks row list updated; no history file needed; no conflicting rules found.
 - roadmap.md 1904 words (cap 2100); user-todo-caps caps_ok true; no status words outside top comment; no decision pages open, none to link.
+
+- 2026-12-11 Code review (5e14e20..156e063): 279 tests pass; 1 medium (detect failure hides block 300 s) + 6 low → roadmap H14b, R2b. Fine: fd 7 release, 600 files in 700 dir, DDC_NOW, install idempotent, wlog cap.

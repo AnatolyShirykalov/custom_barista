@@ -48,6 +48,9 @@ Session 7 (2026-12-11), intake from other roadmaps, ranked (real bug + trivial f
 7. [x] **P4 template rules W13-W18, W22, E17-E19, W25** [msg 20261130-205946-claude_setup-91cd]: apply spec sections 3.1-3.5, 3.3a; `user-todo-caps docs/USER_TODO.html --check` passes. → `chore` (middle) Done 2026-12-11: roadmap.md, wrapup.md, agents (7 of 8; code-reviewer read-only), USER_TODO comment + caps pass (U-1 moved to backlog), Docs freshness row. Skipped: N1 push rule (we push), N3 (no such bullet). Details in docs/progress/recurring.md.
 8. [x] **P5 html-only links + USER_TODO You:/Why:/checked** [msg 20261202-212238-claude_setup-1ce1 + 20261202-204828-claude_setup-4dc4]: `md2html --check docs/USER_TODO.html` prints nothing; open U-items rewritten, stamped `roadmap-todo checked`. → `chore` (middle)
 
+9. [ ] **H14b detect failure must not hide block** (code review 2026-12-11): monitor-ddc.sh detect() returns 1 on lock timeout / ddcutil fail / empty; resolve then skips store_resolve (keeps old state, retries next render) instead of hidden=no-ddc for 300 s; cache header carries a hotplug key (sorted connected outputs, e.g. xrandr/`/sys/class/drm/*/status`), mismatch = miss; spec.md resolve step 3 mentions detect.lock/detect.out; tests d20f (held lock → not hidden), d20g (hotplug key change → re-detect). → `widget-builder` (sonnet)
+10. [ ] **R2b install.sh small fixes** (code review 2026-12-11): i2c group check without pipe (`[[ " $(id -nG) " == *" i2c "* ]]`, SC2337); warn/refuse when `$REPO` has whitespace before writing the statusline conf; i4b asserts for old-marker warn, `--dry-run` writes nothing, statusline without statusline.d writes no conf. After H14b (shares test.sh). → `widget-builder` (sonnet)
+
 ### Background checks
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
@@ -68,7 +71,7 @@ After about every 3 feature tasks, run the check with the oldest last-run date (
 | Dependency updates | `dep-updater` | i3status-rs installed vs latest release, changelog breaking config changes grep'd in config.toml/scripts, script deps (jq, xclip, yad, nvidia-smi, xdotool, node) present and formats unchanged; fix keys, backlog the rest | 2026-11-27 |
 | Look/usability pass | `bar-designer` | screenshot the bar; clarity, colors, stable widths, glyphs render; findings → backlog | 2026-11-27 |
 | Widget health | `chore` | every block shows real data on this machine: `bash scripts/test.sh`, smoke `(sleep 6) \| timeout 6 i3status-rs $PWD/config.toml` (and compact.toml), grep `ERR`/`not found`/`error`; after system upgrades check nvidia-smi, hwmon, pulse, sysfs formats; failures → backlog for `widget-builder` | 2026-11-28 |
-| Code review + docs | `code-reviewer` | review diffs since last run; README block list and CLAUDE.md match the code | 2026-11-28 |
+| Code review + docs | `code-reviewer` | review diffs since last run; README block list and CLAUDE.md match the code | 2026-12-11 |
 
 
 ## Decisions made
