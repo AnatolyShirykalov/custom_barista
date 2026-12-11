@@ -6,7 +6,7 @@ User preferences for how work runs in this repo. Commands and agents cite them b
 *Work goes to project agents, never general-purpose.*
 The main session coordinates; each item goes to the matching agent in `.claude/agents/` (`widget-builder`, `dep-updater`, `bar-designer`, `chore`, `researcher`, `code-reviewer`, `agent-curator`, `repo-janitor`, `context-auditor`). Reports ≤10 lines. One item per agent.
 **Why:** set up with /roadmap-init.
-**How to apply:** no specialist fits → note it for the Agent roster check. [[one-at-a-time]]
+**How to apply:** no specialist fits → note it for the Agent roster check. [[parallel-ok]]
 
 ## Parallel agents when no conflict (`parallel-ok`, workflow; 2026-11-27, replaces one-at-a-time from 2026-11-17)
 *Run agents in parallel, no fixed limit, as long as they don't conflict.*
@@ -33,7 +33,7 @@ Top: hard diagnosis, second try after a failed fix, specs many items build on (m
 
 ## Recurring checks (`recurring-checks`, workflow; 2026-11-17)
 *After about every 3 tasks run the recurring check with the oldest date.*
-Rows: Agent roster, Git hygiene, Context diet, Backlog tidy (monthly), Dependency updates, Look/usability pass, Widget health, Code review + docs.
+Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs freshness, Dependency updates, Look/usability pass, Widget health, Code review + docs.
 **Why:** user chose all four optional checks at setup.
 **How to apply:** table in `docs/ROADMAP.md`, log in `docs/progress/recurring.md`.
 
