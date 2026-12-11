@@ -183,6 +183,11 @@ rm "$il"; ln -s "$gd/itarget" "$il"; inst; irc=$?
   && pass=$((pass+1)) || { echo "FAIL i3: symlinked config.local rc=$irc $(ls -l "$il")"; fail=$((fail+1)); }
 printf '# BEGIN custom_barista\ninclude /home/x/.i3/bars.conf\n# END custom_barista\n' >>"$ih/.i3/config"; cp "$ih/.i3/config" "$gd/imain"; inst; irc=$?
 [ $irc = 0 ] && cmp -s "$ih/.i3/config" "$gd/imain" && grep -q 'still has an old custom_barista block' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4: old block in ~/.i3/config rc=$irc"; fail=$((fail+1)); }
+# i4b: step 3b writes the statusline.d tap conf (idempotent, shared script untouched)
+mkdir -p "$ih/.claude/bin"; printf '#!/bin/bash\n# reads statusline.d\ninput=$(cat)\n' >"$ih/.claude/bin/claude-statusline"; cp "$ih/.claude/bin/claude-statusline" "$gd/isl"
+inst; irc=$?; ic=$ih/.claude/statusline.d/10-custom_barista-rl-tap.conf; cp "$ic" "$gd/ic1" 2>/dev/null; inst
+ic_ok=$(grep -cx "command=.*/scripts/claude-rl-tap.sh" "$ic")
+[ $irc = 0 ] && [ "$ic_ok" = 1 ] && cmp -s "$ic" "$gd/ic1" && cmp -s "$ih/.claude/bin/claude-statusline" "$gd/isl" && pass=$((pass+1)) || { echo "FAIL i4b: tap conf rc=$irc"; fail=$((fail+1)); }
 # i5: a Win+i binding outside our block (config.local) -> rc 1, clear message, files untouched; i6: BEGIN without END -> rc 1, file unchanged
 cp "$ih/.i3/config" "$gd/imain"; cp -L "$il" "$gd/il5"; cp "$ih/.i3/bars.conf" "$gd/bars5"; rm -f "$il"; cp "$gd/il5" "$il"
 sed -i '1i bindsym $mod+i exec true' "$il"; cp "$il" "$gd/il5b"; inst; irc=$?

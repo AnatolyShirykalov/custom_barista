@@ -50,18 +50,17 @@ for f in config.toml compact.toml; do
   else c=$(<"$REPO/$f"); printf '%s\n' "${c//'~/projects/custom_barista'/$REPO}" >"$CONFDIR/$f"; fi
 done
 
-# 3b. U1: tap Claude Code's statusline JSON (rate_limits) for scripts/claude-usage.sh; idempotent, marker-detected
+# 3b. U1: tap Claude Code's statusline JSON (rate_limits) for scripts/claude-usage.sh: a plug-in conf read by
+# claude-statusline's statusline.d loop (no edit of the shared script); idempotent, same content on rerun
 SL=$HOME/.claude/bin/claude-statusline
-if [ -f "$SL" ] && grep -q '^input=\$(cat)' "$SL"; then
-  if grep -q 'custom_barista: rate_limits tap' "$SL"; then say "U1: statusline tap already installed"
-  elif [ $dry = 1 ]; then say "[dry-run] insert the rate_limits tap into $SL"
-  else
-    [ -e "$SL.bak-u1" ] || cp -p "$SL" "$SL.bak-u1"
-    SLR=$(readlink -f "$SL"); line="\"$REPO/scripts/claude-rl-tap.sh\" <<<\"\$input\" >/dev/null 2>&1 || true  # custom_barista: rate_limits tap"
-    awk -v l="$line" '{ print } !done && /^input=\$\(cat\)/ { print l; done = 1 }' "$SLR" >"$SLR.tmp.$$" && cat "$SLR.tmp.$$" >"$SLR" && rm -f "$SLR.tmp.$$"
-    say "U1: statusline tap installed"
-  fi
-else say "U1: statusline tap not installed (no ~/.claude/bin/claude-statusline input line); bar uses the API fallback"; fi
+SLC=$HOME/.claude/statusline.d/10-custom_barista-rl-tap.conf
+if [ -f "$SL" ] && grep -q 'statusline.d' "$SL"; then
+  want=$(printf 'project=*\nmode=tap\ncommand=%s\n' "$REPO/scripts/claude-rl-tap.sh")
+  if [ -f "$SLC" ] && [ "$(<"$SLC")" = "$want" ]; then say "U1: statusline tap conf already installed"
+  elif [ $dry = 1 ]; then say "[dry-run] write $SLC"
+  else mkdir -p "${SLC%/*}" && printf '%s\n' "$want" >"$SLC" && say "U1: statusline tap conf written"; fi
+  grep -q 'custom_barista: rate_limits tap' "$SL" && warn "U1: old marker line still in $SL (claude_setup removes it; the tap then runs twice, harmless)"
+else say "U1: statusline tap not installed (no statusline.d support in ~/.claude/bin/claude-statusline); bar uses the API fallback"; fi
 
 # 4. i3 config: ~/.i3/config is managed elsewhere (setup repo) and ends with "include ~/.config/i3/config.local";
 # our block goes into that config.local, the main config is only read (validation, warnings), never written

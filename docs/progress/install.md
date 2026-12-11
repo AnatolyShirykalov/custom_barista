@@ -19,3 +19,7 @@
 ## I2 install hardening (2026-11-27)
 
 Fixed the 6 code-review findings: install.sh stops with a clear message when Win+i is bound outside the custom_barista block (~/.i3/config or config.local, read only); i3block.sh refuses a BEGIN without END (rc 1, nothing written) and creates the directory of a dangling config.local symlink target; install.sh checks the i3block.sh exit status before reporting "updated". Tests: i5 (duplicate binding, files untouched), i6 (BEGIN without END), h18 (rediscover() drain with stubbed root.query_tree). test.sh 188/188; both bars smoke-tested, no errors; deployed.
+
+## R2 step 3b: statusline.d conf (2026-12-11)
+
+install.sh step 3b now writes `~/.claude/statusline.d/10-custom_barista-rl-tap.conf` (project=*, mode=tap, command=$REPO/scripts/claude-rl-tap.sh) when `claude-statusline` supports statusline.d; rerun = same file, shared script never edited. An old marker line still in the shared script (count 1, `--check` says "shared file patched: line 55") is only warned about; claude_setup removes it (until then the tap runs twice, harmless). Test i4b (conf written, rerun identical, shared script unchanged). test.sh 279/279, both bars smoke clean, deployed. The other 4 plug-in confs are ok in `--check`.
