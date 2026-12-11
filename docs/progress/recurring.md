@@ -193,3 +193,4 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 - All blocks in config.toml show values (load, temp, procs, mem, disk, io, GPU 37° 1.4GB, net, runner-queue "0/4 +0", claude usage, kbd, bright 93, contrast 28, vol, date).
 - nvidia-smi csv fields as expected; 10 hwmon names; pulse default sink present. monitor-ddc bright/contrast render from state file (read-only, no setvcp); runner-queue returns JSON.
 - No failures; nothing queued.
+- 2026-12-11: widget-builder.md frontmatter model: sonnet added (roadmap A1).

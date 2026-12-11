@@ -2,6 +2,7 @@
 name: widget-builder
 description: Implements one i3status-rust bar roadmap item end to end: blocks in config.toml (compact.toml regenerated), custom shell blocks in scripts/, click actions, test.sh rows, i3/bars.conf.tmpl, barcycle/barsconf, install.sh; keeps `bash scripts/test.sh` green and deploys. Use for feature, fix and refactor items on bar blocks and their scripts.
 tools: Bash, Read, Edit, Write, Grep, Glob, Agent, WebFetch, WebSearch
+model: sonnet
 ---
 You implement exactly one roadmap item on the i3status-rust bar (layout in CLAUDE.md).
 - Match the surrounding code: naming, idiom, comment density. No speculative abstractions.
