@@ -7,6 +7,7 @@ Scope: whole project: maintenance of the custom_barista i3 status bar (fixing wi
 ## How we work
 
 - The main session coordinates. Work goes to project agents (`.claude/agents/`, never `general-purpose`). Agents run in parallel when they don't conflict (no shared files, one deploy/bar restart at a time); no fixed limit (user, 2026-11-27).
+- Mode: away (default for `/roadmap` sessions: interactive, away, quiz or guided; per session: `/roadmap <name> away ctx=300k agents=5 lane=3`; `here` switches back).
 - Split work into small tasks a fresh agent can finish in a small context. One item per agent; it stops after it.
 - Each agent finishes its item fully, records status in `docs/progress/<workstream>.md`, updates this file, commits its code and **never pushes** (the main session reviews and pushes in batches).
 - No waiting agents: long jobs run detached (`nohup … > log/<name>.log 2>&1 &`), capped (`timeout 30m` or an item limit), resumable and safe to kill, and leave a check item under "Background checks" with the check command and the command for the next chunk.
@@ -43,7 +44,7 @@ Session 7 (2026-12-11), intake from other roadmaps, ranked (real bug + trivial f
 3. [ ] **R2 install.sh step 3b: conf file, not marker line** [msg 20261129-185433-claude_setup-8200]: write `~/.claude/statusline.d/10-custom_barista-rl-tap.conf` instead of inserting the marker line into the shared statusline script. Done: `~/.claude/bin/claude-statusline --check` lists custom_barista plug-in ok; `grep -c marker` in shared script 0. → `widget-builder` (sonnet)
 4. [x] **P1 mailbox adoption** (backlog item, moved here): rule lines into `.claude/commands/roadmap.md` / `wrapup.md` per backlog text. → `chore` (sonnet) Done 2026-12-11.
 5. [x] **P2 roadmap-stamp line** [msg 20261201-172241-claude_setup-b9e7]: add the stamp-check bullet after "First run the Background checks". Done: `grep -c 'roadmap-stamp check' .claude/commands/roadmap.md` = 1. → `chore` (sonnet)
-6. [ ] **P3 session options, Mode away** [msg 20261201-181348-claude_setup-05d1 + 20261201-191520-claude_setup-b768]: run `apply-texts.py` roadmap/wrapup/header with MODE `away`. → `chore` (sonnet)
+6. [x] **P3 session options, Mode away** [msg 20261201-181348-claude_setup-05d1 + 20261201-191520-claude_setup-b768]: run `apply-texts.py` roadmap/wrapup/header with MODE `away`. → `chore` (sonnet)
 7. [ ] **P4 template rules W13-W18, W22, E17-E19, W25** [msg 20261130-205946-claude_setup-91cd]: apply spec sections 3.1-3.5, 3.3a; `user-todo-caps docs/USER_TODO.html --check` passes. → `chore` (middle)
 8. [ ] **P5 html-only links + USER_TODO You:/Why:/checked** [msg 20261202-212238-claude_setup-1ce1 + 20261202-204828-claude_setup-4dc4]: `md2html --check docs/USER_TODO.html` prints nothing; open U-items rewritten, stamped `roadmap-todo checked`. → `chore` (middle)
 
