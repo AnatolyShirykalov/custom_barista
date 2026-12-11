@@ -195,3 +195,4 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 - No failures; nothing queued.
 - 2026-12-11: widget-builder.md frontmatter model: sonnet added (roadmap A1).
 - 2026-12-11: P1 mailbox adoption: roadmap-msg/lease rule lines added to roadmap.md, wrapup.md, BACKLOG intro.
+- 2026-12-11: P2 roadmap-stamp check bullet added to roadmap.md.
