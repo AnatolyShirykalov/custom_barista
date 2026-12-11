@@ -36,6 +36,17 @@ No agent running. Done recently (2026-11-27, session 6): G2a runner metrics drop
 
 1. [x] **M1g DDC write log** (2026-11-28): MSI went 95/43 → 93/28 with only net-zero bar scrolls (93 not reachable in steps of 5; likely monitor restoring its picture-mode profile). Worker appends each setvcp (time, connector, code, value, seq, rc) and each refresh read that differs from the state to `$XDG_RUNTIME_DIR/custom_barista/ddc/<conn>.log` (600, capped ~200 lines); hover shows nothing new. After G2d (shares monitor-ddc.sh). → `widget-builder` DONE 2026-11-28: wlog + tests d21*, see progress/monitor-ddc.md.
 
+Session 7 (2026-12-11), intake from other roadmaps, ranked (real bug + trivial first, then install, then process rules sharing `.claude/commands/roadmap.md`, run one at a time):
+
+1. [ ] **H14 serialise ddcutil detect across connectors** [msg 20261206-073343-setup-58b1]: monitor-ddc.sh resolve() runs `ddcutil detect --terse` in both bars at once at login → cross-instance lock err traces in syslog. Wrap in `flock -w 20` on `$dir/detect.lock`, cache output `$dir/detect.out` (reuse < 30 s); no --disable-cross-instance-locks / --syslog=NEVER; test rows. Done: tests green, deployed; setup roadmap verifies `journalctl -b -p err | grep -c ddcutil` = 0 over 2 boots. → `widget-builder` (sonnet)
+2. [ ] **A1 widget-builder model line sonnet** [msg 20261206-203245-claude_setup-480e]: `.claude/agents/widget-builder.md` model → sonnet. → `chore` (sonnet)
+3. [ ] **R2 install.sh step 3b: conf file, not marker line** [msg 20261129-185433-claude_setup-8200]: write `~/.claude/statusline.d/10-custom_barista-rl-tap.conf` instead of inserting the marker line into the shared statusline script. Done: `~/.claude/bin/claude-statusline --check` lists custom_barista plug-in ok; `grep -c marker` in shared script 0. → `widget-builder` (sonnet)
+4. [ ] **P1 mailbox adoption** (backlog item, moved here): rule lines into `.claude/commands/roadmap.md` / `wrapup.md` per backlog text. → `chore` (sonnet)
+5. [ ] **P2 roadmap-stamp line** [msg 20261201-172241-claude_setup-b9e7]: add the stamp-check bullet after "First run the Background checks". Done: `grep -c 'roadmap-stamp check' .claude/commands/roadmap.md` = 1. → `chore` (sonnet)
+6. [ ] **P3 session options, Mode away** [msg 20261201-181348-claude_setup-05d1 + 20261201-191520-claude_setup-b768]: run `apply-texts.py` roadmap/wrapup/header with MODE `away`. → `chore` (sonnet)
+7. [ ] **P4 template rules W13-W18, W22, E17-E19, W25** [msg 20261130-205946-claude_setup-91cd]: apply spec sections 3.1-3.5, 3.3a; `user-todo-caps docs/USER_TODO.html --check` passes. → `chore` (middle)
+8. [ ] **P5 html-only links + USER_TODO You:/Why:/checked** [msg 20261202-212238-claude_setup-1ce1 + 20261202-204828-claude_setup-4dc4]: `md2html --check docs/USER_TODO.html` prints nothing; open U-items rewritten, stamped `roadmap-todo checked`. → `chore` (middle)
+
 ### Background checks
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
