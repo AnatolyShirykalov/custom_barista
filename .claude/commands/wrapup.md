@@ -7,6 +7,7 @@ Let's wrap up this session; I'll start a new one. Roadmap: the one this session 
 
 - Start no new agents. If a subagent is running, wait for its final "completed" notification, review its commit(s) and push.
 - Run the Background checks once (one cheap command each) and update or remove the items.
+- Run `~/.claude/bin/roadmap-msg inbox`; close finished incoming items with `~/.claude/bin/roadmap-msg done <id> --result ...` (record only, start nothing).
 - Trim the roadmap (every wrapup): move finished `[x]` items verbatim to the archive dir (`YYYY-MM.md`; script-check nothing open is lost) and leave a one-line "Done recently" in "In flight"; add this session's new items to the backlog (or "Queued next" if next); refill "Queued next" from the backlog to 5-10 unblocked items, ranked by value/cost (quick fixes, unblockers first), not by arrival order; keep the roadmap ≤ ~8 KB.
 - Make sure the roadmap is current ("In flight" says no agent running and what finished this session, new user decisions recorded under "Open decisions" or in the rules they changed), the working tree is clean and everything is pushed.
 - Open decisions: each has `asked <date>` or `ask when <trigger>`; ask (AskUserQuestion) those whose trigger passed, record answers in the rule or item they change, drop them from the list.

@@ -13,4 +13,6 @@ _(empty: add new items here)_
 
 ### Incoming (other roadmaps)
 
+Lines tagged `[msg <id>]` from `~/.claude/bin/roadmap-msg inbox` (intake only; `/roadmap` ranks them).
+
 _(P1 mailbox adoption moved to roadmap queue 2026-12-11; other incoming messages queued there too)_

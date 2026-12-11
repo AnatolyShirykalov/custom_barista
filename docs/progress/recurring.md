@@ -194,3 +194,4 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 - nvidia-smi csv fields as expected; 10 hwmon names; pulse default sink present. monitor-ddc bright/contrast render from state file (read-only, no setvcp); runner-queue returns JSON.
 - No failures; nothing queued.
 - 2026-12-11: widget-builder.md frontmatter model: sonnet added (roadmap A1).
+- 2026-12-11: P1 mailbox adoption: roadmap-msg/lease rule lines added to roadmap.md, wrapup.md, BACKLOG intro.
