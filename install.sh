@@ -33,7 +33,7 @@ for c in jq flock curl nvidia-smi xdotool pavucontrol; do
   command -v "$c" >/dev/null || warn "missing: $c (used by bar blocks/click actions)"
 done
 command -v ddcutil >/dev/null || warn "M1: monitor block hidden, ddcutil missing: sudo pacman -S ddcutil"
-if ! id -nG | tr ' ' '\n' | grep -qx i2c; then
+if [[ " $(id -nG) " != *" i2c "* ]]; then
   warn "M1: monitor block hidden, user not in group i2c: sudo usermod -aG i2c $(id -un), then log in again"
 fi
 [ -e /dev/i2c-0 ] || [ -d /sys/module/i2c_dev ] || warn "M1: monitor block hidden, i2c-dev not loaded: echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf; sudo modprobe i2c-dev"
@@ -56,7 +56,8 @@ SL=$HOME/.claude/bin/claude-statusline
 SLC=$HOME/.claude/statusline.d/10-custom_barista-rl-tap.conf
 if [ -f "$SL" ] && grep -q 'statusline.d' "$SL"; then
   want=$(printf 'project=*\nmode=tap\ncommand=%s\n' "$REPO/scripts/claude-rl-tap.sh")
-  if [ -f "$SLC" ] && [ "$(<"$SLC")" = "$want" ]; then say "U1: statusline tap conf already installed"
+  if [[ $REPO =~ [[:space:]] ]]; then warn "U1: $REPO has whitespace, claude-statusline splits command= on spaces: statusline tap conf not written; bar uses the API fallback"
+  elif [ -f "$SLC" ] && [ "$(<"$SLC")" = "$want" ]; then say "U1: statusline tap conf already installed"
   elif [ $dry = 1 ]; then say "[dry-run] write $SLC"
   else mkdir -p "${SLC%/*}" && printf '%s\n' "$want" >"$SLC" && say "U1: statusline tap conf written"; fi
   grep -q 'custom_barista: rate_limits tap' "$SL" && warn "U1: old marker line still in $SL (claude_setup removes it; the tap then runs twice, harmless)"

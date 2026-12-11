@@ -188,6 +188,15 @@ mkdir -p "$ih/.claude/bin"; printf '#!/bin/bash\n# reads statusline.d\ninput=$(c
 inst; irc=$?; ic=$ih/.claude/statusline.d/10-custom_barista-rl-tap.conf; cp "$ic" "$gd/ic1" 2>/dev/null; inst
 ic_ok=$(grep -cx "command=.*/scripts/claude-rl-tap.sh" "$ic")
 [ $irc = 0 ] && [ "$ic_ok" = 1 ] && cmp -s "$ic" "$gd/ic1" && cmp -s "$ih/.claude/bin/claude-statusline" "$gd/isl" && pass=$((pass+1)) || { echo "FAIL i4b: tap conf rc=$irc"; fail=$((fail+1)); }
+printf '# custom_barista: rate_limits tap\n' >>"$ih/.claude/bin/claude-statusline"; inst
+grep -q 'old marker line still' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4b: old marker warn missing"; fail=$((fail+1)); }
+cp "$gd/isl" "$ih/.claude/bin/claude-statusline"; rm -f "$ic"; env -u XDG_CONFIG_HOME HOME=$ih "$ir/install.sh" --no-restart --dry-run >"$gd/inst.out" 2>&1
+[ ! -e "$ic" ] && grep -q 'dry-run. write' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4b: --dry-run wrote conf"; fail=$((fail+1)); }
+printf '#!/bin/bash\ninput=$(cat)\n' >"$ih/.claude/bin/claude-statusline"; inst
+[ ! -e "$ic" ] && grep -q 'no statusline.d support' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4b: conf written without statusline.d support"; fail=$((fail+1)); }
+cp "$gd/isl" "$ih/.claude/bin/claude-statusline"; cp -r "$ir" "$gd/i r"; env -u XDG_CONFIG_HOME HOME=$ih "$gd/i r/install.sh" --no-restart >"$gd/inst.out" 2>&1
+[ ! -e "$ic" ] && grep -q 'has whitespace' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4b: conf written for REPO with whitespace"; fail=$((fail+1)); }
+rm -rf "$gd/i r"; inst
 # i5: a Win+i binding outside our block (config.local) -> rc 1, clear message, files untouched; i6: BEGIN without END -> rc 1, file unchanged
 cp "$ih/.i3/config" "$gd/imain"; cp -L "$il" "$gd/il5"; cp "$ih/.i3/bars.conf" "$gd/bars5"; rm -f "$il"; cp "$gd/il5" "$il"
 sed -i '1i bindsym $mod+i exec true' "$il"; cp "$il" "$gd/il5b"; inst; irc=$?

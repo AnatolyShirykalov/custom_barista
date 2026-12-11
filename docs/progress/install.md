@@ -23,3 +23,7 @@ Fixed the 6 code-review findings: install.sh stops with a clear message when Win
 ## R2 step 3b: statusline.d conf (2026-12-11)
 
 install.sh step 3b now writes `~/.claude/statusline.d/10-custom_barista-rl-tap.conf` (project=*, mode=tap, command=$REPO/scripts/claude-rl-tap.sh) when `claude-statusline` supports statusline.d; rerun = same file, shared script never edited. An old marker line still in the shared script (count 1, `--check` says "shared file patched: line 55") is only warned about; claude_setup removes it (until then the tap runs twice, harmless). Test i4b (conf written, rerun identical, shared script unchanged). test.sh 279/279, both bars smoke clean, deployed. The other 4 plug-in confs are ok in `--check`.
+
+## R2b small fixes (2026-12-11)
+
+i2c group check uses a bash pattern instead of a pipe (SC2337); step 3b warns and skips the conf when $REPO has whitespace; test.sh i4b gained 4 asserts (old marker warn, --dry-run writes nothing, no statusline.d support, whitespace REPO). Tests 285/0, deployed.
