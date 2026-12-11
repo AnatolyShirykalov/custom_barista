@@ -205,3 +205,7 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 - roadmap.md 1904 words (cap 2100); user-todo-caps caps_ok true; no status words outside top comment; no decision pages open, none to link.
 
 - 2026-12-11 Code review (5e14e20..156e063): 279 tests pass; 1 medium (detect failure hides block 300 s) + 6 low → roadmap H14b, R2b. Fine: fd 7 release, 600 files in 700 dir, DDC_NOW, install idempotent, wlog cap.
+
+## 2026-12-11 Dependency updates
+- i3status-rust 0.40.1-2 installed = latest release v0.40.1 (2026-11-08): no changelog diff, no breaking keys. No pending pacman upgrades for it or the deps.
+- jq, xclip, yad, nvidia-smi, xdotool, node, ddcutil, flock present. Tests pass=285 fail=0; smoke of config.toml and compact.toml: no ERR/not found/error. No config change, no deploy needed.
