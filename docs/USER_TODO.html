@@ -1,4 +1,13 @@
 <!doctype html>
+<!-- USER_TODO rules (roadmap-init template; page rewrite to the full template form is item P5).
+     - Actions only, never status: no "agents run X now", "running", "will be done" text; work in progress goes to the roadmap "Running" line or a Background check with its check command. The Docs freshness check greps for it.
+     - Size: at most 12 open items; "Now" + "Decide" + "Next build" together at most 5. Over a cap, move the oldest optional items to the backlog file (not deleted: the backlog line keeps the U-code) and say so in the report. Check: `~/.claude/bin/user-todo-caps <this file> --check`.
+     - Each item: the h3 is the action plus what to send back ("Start the app 5 times; tell me 'still black' or 'fixed'"; "no reply needed" when nothing comes back), at most 15 words; the steps are visible under it (no folded steps); details at most 40 words, longer text goes to a linked page; the whole item (h3, checks, details) at most 80 words. Tag place, time and date in span.src ("laptop, 10 min, 2026-11-30"); the feature code goes there too, never at the start of the h3.
+     - One item per feature: a second action for the same feature is a check in the existing item.
+     - A pick from a list (cards, options, rows) is one decision page with checkboxes and a "Copy answers" button, linked from one "Decide" item; never "open the CSV and copy rows".
+     - An optional item whose span.src date is more than 14 days old goes to the backlog file; the date changes only when the user acts on the item. An item that needs another item first says "after U-<n>" in its first check.
+     - Commands start with the folder or machine they need (`cd /abs/path && ...`, or a first check "on the laptop"); no placeholder the user must edit unless the item says where the value is.
+-->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>User TODO</title>
@@ -15,11 +24,6 @@ pre{padding:8px;overflow-x:auto}img,svg{max-width:100%;height:auto;border:1px so
 <h1>User TODO</h1>
 <p class="mut">Refreshed 2026-11-27 (wrapup 2). Answer decisions in chat; tell Claude when U-n is done.</p>
 
-<section id="U-1"><h2>U-1: Post the upstream nvidia_gpu issue</h2>
-<p><b>Why:</b> i3status-rust shows 0&deg; GPU temperature when nvidia-smi prints a float; must be posted from your own GitHub account. Open since 2026-11-17.</p>
-<ol><li>Open the draft: <a href="design/D3-i3status-rust/upstream-issue.md">upstream-issue.md</a>.</li>
-<li>Go to <a href="https://github.com/greshake/i3status-rust/issues/new">new issue</a>, copy the Title and body from the draft.</li>
-<li>Post it, then tell Claude the issue URL.</li></ol></section>
 <section id="always-anatolii"><h2>Always: update the bar for anatolii</h2>
 <p><b>When:</b> after a session that changed the bar (see the roadmap's "Done recently").</p>
 <ol><li>Update and install (no X needed; use <code>-iu</code>, not <code>su</code>):

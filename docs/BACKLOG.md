@@ -16,3 +16,7 @@ _(empty: add new items here)_
 Lines tagged `[msg <id>]` from `~/.claude/bin/roadmap-msg inbox` (intake only; `/roadmap` ranks them).
 
 _(P1 mailbox adoption moved to roadmap queue 2026-12-11; other incoming messages queued there too)_
+
+## Moved from USER_TODO
+
+- U-1 (optional, open since 2026-11-17): post the upstream nvidia_gpu issue (i3status-rust shows 0 degrees GPU temperature when nvidia-smi prints a float) from your own GitHub account; draft in `docs/design/D3-i3status-rust/upstream-issue.md`, then tell Claude the issue URL. Moved 2026-12-11 by P4 (page cap check: local .md link).
