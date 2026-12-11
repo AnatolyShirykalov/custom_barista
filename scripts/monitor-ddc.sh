@@ -113,15 +113,17 @@ edid_hex() { # hex of the first 128 bytes of the connector's EDID from xrandr
     END { print tolower(substr(h, 1, 256)) }'
 }
 connected() { timeout 5 "$xr" --query 2>/dev/null | awk -v c="$conn" '$1 == c { print $2; exit }'; }
-detect() { # ddcutil detect serialised across connectors (its cross-instance flock fails the 2nd, syslog noise); output cached 30 s
-  ( flock -w 20 7 || exit 0
-    local c=$dir/detect.out ts out
-    if [ -r "$c" ] && ts=$(head -n1 "$c") && [[ $ts =~ ^[0-9]+$ ]] && [ $(( $(now) - ts )) -ge 0 ] && [ $(( $(now) - ts )) -lt 30 ]; then tail -n +2 "$c"; exit 0; fi
-    out=$(timeout 15 "$ddc" detect --terse 2>/dev/null) && [ -n "$out" ] || exit 0
-    { now; echo "$out"; } >"$c.$$" && mv -f "$c.$$" "$c"; echo "$out"
+drm_key() { local f k=''; for f in "$drm"/card*-*/status; do [ -r "$f" ] && [ "$(<"$f")" = connected ] && k+="$(basename "$(dirname "$f")")," ; done; echo "${k%,}"; }
+detect() { # ddcutil detect serialised across connectors (its cross-instance flock fails the 2nd, syslog noise); output cached 30 s per set of connected outputs; rc 1 on lock timeout/failure/empty output (never cached)
+  ( flock -w "${DDC_DETECT_WAIT:-20}" 7 || exit 1
+    local c=$dir/detect.out h ts key out
+    key=$(drm_key)
+    if [ -r "$c" ] && h=$(head -n1 "$c") && ts=${h%% *} && [[ $ts =~ ^[0-9]+$ ]] && [ "${h#"$ts"}" = "${key:+ $key}" ] && [ $(( $(now) - ts )) -ge 0 ] && [ $(( $(now) - ts )) -lt 30 ]; then tail -n +2 "$c"; exit 0; fi
+    out=$(timeout 15 "$ddc" detect --terse 2>/dev/null) && [ -n "$out" ] || exit 1
+    { echo "$(now)${key:+ $key}"; echo "$out"; } >"$c.$$" && mv -f "$c.$$" "$c"; echo "$out"
   ) 7>"$dir/detect.lock"
 }
-resolve() { # probes xrandr/ddcutil (slow, no lock); sets R_bus R_model R_drm R_hidden
+resolve() { # probes xrandr/ddcutil (slow, no lock); rc 1 = detect failed, nothing to store; sets R_bus R_model R_drm R_hidden
   local hid='' edid='' f dn='' bus='' model='' blk k mfg ok
   if ! command -v "$ddc" >/dev/null 2>&1; then hid=no-ddcutil
   else
@@ -137,11 +139,12 @@ resolve() { # probes xrandr/ddcutil (slow, no lock); sets R_bus R_model R_drm R_
       [ -r "$f" ] || continue
       [ "$(od -An -v -tx1 -N128 "$f" 2>/dev/null | tr -d ' \n')" = "$edid" ] && { dn=$(basename "$(dirname "$f")"); break; }
     done
-    blk=$(detect | awk '
+    blk=$(detect) || return 1
+    blk=$(awk '
       /^Display / { if (b != "") print b "|" d "|" m; b = d = m = "" }
       /I2C bus:/ { b = $NF; sub(/.*i2c-/, "", b) } /DRM connector:/ { d = $NF }
       /Monitor:/ { m = $0; sub(/^[^:]*:[ \t]*/, "", m) }
-      END { if (b != "") print b "|" d "|" m }')
+      END { if (b != "") print b "|" d "|" m }' <<<"$blk")
     if [ -n "$dn" ]; then bus=$(awk -F'|' -v d="$dn" '$2 == d { print $1 "|" $3; exit }' <<<"$blk"); fi
     if [ -z "$bus" ]; then  # fallback: EDID manufacturer id vs the Monitor: prefix, only when unique
       k=$(( (16#${edid:16:4}) )); mfg=$(printf "\\x$(printf %x $(( ((k >> 10) & 31) + 64 )))\\x$(printf %x $(( ((k >> 5) & 31) + 64 )))\\x$(printf %x $(( (k & 31) + 64 )))")
@@ -151,6 +154,7 @@ resolve() { # probes xrandr/ddcutil (slow, no lock); sets R_bus R_model R_drm R_
   fi
   R_hidden=$hid; R_bus=$bus; R_model=$model; R_drm=$dn
   [ -n "$hid" ] && R_bus=''
+  return 0
 }
 store_resolve() { # under `locked`; a new bus drops pending values meant for the old monitor
   [ "${S[bus]:-}" != "$R_bus" ] && setk abright "" acontrast "" werr_bright 0 werr_contrast 0
@@ -170,7 +174,7 @@ read_ok() { # $1 bright $2 contrast $3 seq0; under `locked`; a code with a chang
 clear_bus() { setk bus "" resolve_ts "$(now)" abright "" acontrast "" werr_bright 0 werr_contrast 0; }  # standby: wait 300 s before detecting again
 refresh_run() {
   load
-  if [ -z "${S[bus]:-}" ]; then resolve; locked store_resolve; load; fi
+  if [ -z "${S[bus]:-}" ]; then resolve && locked store_resolve; load; fi
   [ -n "${S[bus]:-}" ] || { signal; return; }
   exec 8>"$wlock"; flock -n 8 || return 0
   local seq0=${S[seq]:-0} out b='' c='' rc

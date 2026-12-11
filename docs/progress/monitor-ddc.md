@@ -45,3 +45,6 @@
 ## H14 serialised detect (2026-12-11)
 - `detect()` in monitor-ddc.sh: `flock -w 20` on `<state dir>/detect.lock`, `timeout 15 ddcutil detect --terse`; output cached in `detect.out` (first line epoch, tmp+mv, only on rc 0 and non-empty), reused for 30 s so the second connector skips its probe. Both bars no longer collide on /dev/i2c-3 at login.
 - test.sh d20-d20e (fake ddcutil gained FAKE_DETECT_FAIL, FAKE_DSLEEP; dx takes DN for DDC_NOW): reuse, <30 s, refresh at 30 s, failed not cached, concurrent runs detect once. 278 pass. Deployed; both bars error-free. Real login-time syslog check pending next boot.
+
+## H14b (2026-12-11)
+- detect() returns 1 on lock timeout (DDC_DETECT_WAIT, default 20 s)/ddcutil failure/empty; resolve() returns 1 then, refresh_run skips store_resolve (old bus, hidden, resolve_ts kept, retry next render). detect.out header = `epoch[ key]`, key = connected $DRM_DIR/card*-*/status names; mismatch = miss. Tests d20f, d20g; spec step 3 updated.

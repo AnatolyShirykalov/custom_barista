@@ -94,6 +94,7 @@ Flows:
    1. `xrandr --prop`: the connector's `EDID:` hex (first 128 bytes); not connected -> `hidden=disconnected`.
    2. Find `/sys/class/drm/card*-*/edid` whose first 128 bytes (hex) equal it -> DRM name (`card1-DP-1`).
    3. `ddcutil detect --terse`: the display whose `DRM connector:` equals it -> `I2C bus: /dev/i2c-N` and `Monitor:` (model). No match -> fall back to matching the EDID manufacturer+product id against `Monitor:`; still none -> `hidden=no-ddc`.
+   `ddcutil detect` runs under `detect.lock` (serialised across connectors); `detect.out` caches it 30 s, keyed by the connected DRM outputs (hotplug = miss). A failed detect (lock wait 20 s, error, timeout, empty) is not cached and stores nothing: the old state stays, `hidden=no-ddc` only after a successful detect without the connector, retry on the next render.
    4. `ddcutil` missing -> `hidden=no-ddcutil`; no read/write access to any `/dev/i2c-*` -> `hidden=no-i2c-access`.
    Test overrides: `DDC_CMD` (ddcutil), `XRANDR_CMD`, `DRM_DIR` (default `/sys/class/drm`), `DDC_NOW` (epoch), `DDC_SIGNAL=0` (no pkill).
 

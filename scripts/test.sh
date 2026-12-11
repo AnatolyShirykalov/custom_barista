@@ -339,6 +339,10 @@ DN=1000029 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; rm -f "$sd/DP-0.state"; DN=
 rm -f "$sd/DP-0.state"; DN=1000030 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 2 ] && [ "$(head -n1 "$sd/detect.out")" = 1000030 ] && pass=$((pass+1)) || { echo "FAIL d20c: refresh after 30 s"; fail=$((fail+1)); }
 nd; FAKE_DETECT_FAIL=1 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ ! -e "$sd/detect.out" ] && pass=$((pass+1)) || { echo "FAIL d20d: failed detect cached"; fail=$((fail+1)); }
 nd; (FAKE_DSLEEP=1 DDC_FG=1 dx DP-0 refresh & FAKE_DSLEEP=1 DDC_FG=1 dx DP-2 refresh & wait) >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 1 ] && pass=$((pass+1)) || { echo "FAIL d20e: concurrent detect not serialised"; fail=$((fail+1)); }
+nd; ms bus= resolve_ts=999000; (flock 9; sleep 3) 9>"$sd/detect.lock" & sleep 0.3; DDC_DETECT_WAIT=1 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ "$(sv hidden)" != no-ddc ] && [ "$(sv resolve_ts)" = 999000 ] && ! grep -q 'detect --terse' "$sd/log" && pass=$((pass+1)) || { echo "FAIL d20f: detect lock timeout hid/stamped ($(sv hidden) $(sv resolve_ts))"; fail=$((fail+1)); }
+wait
+nd; echo connected >"$gd/drm/card1-DP-1/status"; DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; echo connected >"$gd/drm/card1-DP-2/status"; DDC_FG=1 dx DP-2 refresh >/dev/null 2>&1; rm -f "$gd"/drm/card*/status
+[ "$(grep -c 'detect --terse' "$sd/log")" = 2 ] && [ "$(head -n1 "$sd/detect.out")" = "1000000 card1-DP-1,card1-DP-2" ] && pass=$((pass+1)) || { echo "FAIL d20g: hotplug key not re-detecting"; fail=$((fail+1)); }
 nd; ms bright=98 abright=93 contrast=28 read_ts=1 try_ts=1; FAKE_BRIGHT=93 FAKE_CONTRAST=30 DDC_FG=1 dx DP-0 refresh; dwait
 [ "$(sv bright)" = 98 ] && [ "$(sv abright)" = 93 ] && [ "$(sv contrast)" = 30 ] && pass=$((pass+1)) || { echo "FAIL d14b: pending value reverted ($(sv bright) $(sv abright) $(sv contrast))"; fail=$((fail+1)); }
 nd; ms bright=98 abright=93 werr_bright=1 contrast=28; FAKE_GET_FAIL=1 DDC_FG=1 dx DP-0 refresh
