@@ -285,7 +285,7 @@ o=$(EXPLAIN_DRY=1 "$d/explain.sh" runner); [ "$(wc -l <<<"$o")" -le 11 ] && grep
 D=$t/ddc; B=$'\U000F00E0'; C=$'\U000F00DF'; mkdir -p "$gd/drm/card1-DP-1" "$gd/drm/card1-DP-2"; : >"$gd/i2c-0"
 for p in "DP-1 dp0" "DP-2 dp2"; do set -- $p; sed 's/../\\x&/g' "$D/edid-$2.hex" | xargs -0 printf >"$gd/drm/card1-$1/edid"; done
 nd() { sd=$(mktemp -d -p "$gd"); : >"$sd/log"; }
-dx() { DDC_STATE_DIR=$sd DDC_CMD=${DC:-$D/ddcutil} XRANDR_CMD=$D/xrandr FAKE_XRANDR=${FXR:-$D/xrandr.txt} FAKE_DETECT=${FDET:-$D/detect.txt} FAKE_LOG=$sd/log DRM_DIR=$gd/drm DDC_I2C_GLOB=$gd/i2c-* DDC_SIGNAL=0 DDC_NOW=1000000 "$d/monitor-ddc.sh" "$@"; }
+dx() { DDC_STATE_DIR=$sd DDC_CMD=${DC:-$D/ddcutil} XRANDR_CMD=$D/xrandr FAKE_XRANDR=${FXR:-$D/xrandr.txt} FAKE_DETECT=${FDET:-$D/detect.txt} FAKE_LOG=$sd/log DRM_DIR=$gd/drm DDC_I2C_GLOB=$gd/i2c-* DDC_SIGNAL=0 DDC_NOW=${DN:-1000000} "$d/monitor-ddc.sh" "$@"; }
 ms() { printf '%s\n' bus=3 model=MSI read_ts=1000000 try_ts=1000000 read_err=0 "$@" >"$sd/${CN:-DP-0}.state"; }  # state fixture, later keys win
 dwait() { local i; for i in $(seq 100); do grep -q "${1:-setvcp}" "$sd/log" && break; sleep 0.1; done; sleep 0.1; for i in $(seq 100); do flock -n "$sd/${CN:-DP-0}.worker.lock" true && break; sleep 0.1; done; }
 sv() { grep "^$1=" "$sd/DP-0.state" | tail -1 | cut -d= -f2; }
@@ -328,6 +328,12 @@ PY
 nd; ms bright=93 contrast=28 model="MSI G281UV"; o=$(DDC_STATE_DIR=$sd "$d/explain.sh" ddc-DP-0); [ "$(wc -l <<<"$o")" -le 6 ] && grep -q 'MSI G281UV on DP-0' <<<"$o" && pass=$((pass+1)) || { echo "FAIL d18b: explain text"; fail=$((fail+1)); }
 nd; ms bright=93 contrast=28; ts=(); for _ in 1 2 3 4 5; do s0=$EPOCHREALTIME; dx DP-0 bright >/dev/null; ts+=($(echo "($EPOCHREALTIME - $s0) * 1000 / 1" | bc)); done
 [ "$(printf '%s\n' "${ts[@]}" | sort -n | sed -n 3p)" -lt 50 ] && pass=$((pass+1)) || { echo "FAIL d19: render ${ts[*]} ms"; fail=$((fail+1)); }
+# d20: detect serialised + cached across connectors (30 s), refreshed after, failed detect not cached
+nd; (DDC_FG=1 dx DP-0 refresh; DDC_FG=1 dx DP-2 refresh) >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 1 ] && [ "$(head -n1 "$sd/detect.out")" = 1000000 ] && pass=$((pass+1)) || { echo "FAIL d20: detect cache reuse"; fail=$((fail+1)); }
+DN=1000029 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; rm -f "$sd/DP-0.state"; DN=1000029 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 1 ] && pass=$((pass+1)) || { echo "FAIL d20b: cache <30 s"; fail=$((fail+1)); }
+rm -f "$sd/DP-0.state"; DN=1000030 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 2 ] && [ "$(head -n1 "$sd/detect.out")" = 1000030 ] && pass=$((pass+1)) || { echo "FAIL d20c: refresh after 30 s"; fail=$((fail+1)); }
+nd; FAKE_DETECT_FAIL=1 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; [ ! -e "$sd/detect.out" ] && pass=$((pass+1)) || { echo "FAIL d20d: failed detect cached"; fail=$((fail+1)); }
+nd; (FAKE_DSLEEP=1 DDC_FG=1 dx DP-0 refresh & FAKE_DSLEEP=1 DDC_FG=1 dx DP-2 refresh & wait) >/dev/null 2>&1; [ "$(grep -c 'detect --terse' "$sd/log")" = 1 ] && pass=$((pass+1)) || { echo "FAIL d20e: concurrent detect not serialised"; fail=$((fail+1)); }
 nd; ms bright=98 abright=93 contrast=28 read_ts=1 try_ts=1; FAKE_BRIGHT=93 FAKE_CONTRAST=30 DDC_FG=1 dx DP-0 refresh; dwait
 [ "$(sv bright)" = 98 ] && [ "$(sv abright)" = 93 ] && [ "$(sv contrast)" = 30 ] && pass=$((pass+1)) || { echo "FAIL d14b: pending value reverted ($(sv bright) $(sv abright) $(sv contrast))"; fail=$((fail+1)); }
 nd; ms bright=98 abright=93 werr_bright=1 contrast=28; FAKE_GET_FAIL=1 DDC_FG=1 dx DP-0 refresh

@@ -41,3 +41,7 @@
 ## M1g write log (2026-11-28)
 - `wlog` in monitor-ddc.sh appends to `<state dir>/<conn>.log` (600, last 200 lines): each worker setvcp (`ISO time conn setvcp code value seq=N rc=N`, per attempt) and each refresh read differing from the wanted/known value (`external code expected=N read=N`, only when no change is pending). No extra ddcutil calls, nothing on the render path. Tests d21-d21d (setvcp line, external line, no line on equal read, cap 200 + mode 600). Spec data-files list mentions the log.
 - Deployed; both bars clean; live net-zero scroll on DP-2 (45 then 40) gave 2 setvcp lines, mode 600.
+
+## H14 serialised detect (2026-12-11)
+- `detect()` in monitor-ddc.sh: `flock -w 20` on `<state dir>/detect.lock`, `timeout 15 ddcutil detect --terse`; output cached in `detect.out` (first line epoch, tmp+mv, only on rc 0 and non-empty), reused for 30 s so the second connector skips its probe. Both bars no longer collide on /dev/i2c-3 at login.
+- test.sh d20-d20e (fake ddcutil gained FAKE_DETECT_FAIL, FAKE_DSLEEP; dx takes DN for DDC_NOW): reuse, <30 s, refresh at 30 s, failed not cached, concurrent runs detect once. 278 pass. Deployed; both bars error-free. Real login-time syslog check pending next boot.

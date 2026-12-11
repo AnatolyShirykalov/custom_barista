@@ -113,6 +113,14 @@ edid_hex() { # hex of the first 128 bytes of the connector's EDID from xrandr
     END { print tolower(substr(h, 1, 256)) }'
 }
 connected() { timeout 5 "$xr" --query 2>/dev/null | awk -v c="$conn" '$1 == c { print $2; exit }'; }
+detect() { # ddcutil detect serialised across connectors (its cross-instance flock fails the 2nd, syslog noise); output cached 30 s
+  ( flock -w 20 7 || exit 0
+    local c=$dir/detect.out ts out
+    if [ -r "$c" ] && ts=$(head -n1 "$c") && [[ $ts =~ ^[0-9]+$ ]] && [ $(( $(now) - ts )) -ge 0 ] && [ $(( $(now) - ts )) -lt 30 ]; then tail -n +2 "$c"; exit 0; fi
+    out=$(timeout 15 "$ddc" detect --terse 2>/dev/null) && [ -n "$out" ] || exit 0
+    { now; echo "$out"; } >"$c.$$" && mv -f "$c.$$" "$c"; echo "$out"
+  ) 7>"$dir/detect.lock"
+}
 resolve() { # probes xrandr/ddcutil (slow, no lock); sets R_bus R_model R_drm R_hidden
   local hid='' edid='' f dn='' bus='' model='' blk k mfg ok
   if ! command -v "$ddc" >/dev/null 2>&1; then hid=no-ddcutil
@@ -129,7 +137,7 @@ resolve() { # probes xrandr/ddcutil (slow, no lock); sets R_bus R_model R_drm R_
       [ -r "$f" ] || continue
       [ "$(od -An -v -tx1 -N128 "$f" 2>/dev/null | tr -d ' \n')" = "$edid" ] && { dn=$(basename "$(dirname "$f")"); break; }
     done
-    blk=$(timeout 15 "$ddc" detect --terse 2>/dev/null | awk '
+    blk=$(detect | awk '
       /^Display / { if (b != "") print b "|" d "|" m; b = d = m = "" }
       /I2C bus:/ { b = $NF; sub(/.*i2c-/, "", b) } /DRM connector:/ { d = $NF }
       /Monitor:/ { m = $0; sub(/^[^:]*:[ \t]*/, "", m) }
