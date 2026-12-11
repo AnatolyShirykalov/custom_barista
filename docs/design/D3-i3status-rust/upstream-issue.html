@@ -1,0 +1,52 @@
+<!-- Generated from upstream-issue.md sha256=780b5ead3c2cfe8d1f6f123b2778640e420f7e96689a92317694c1fdb07433b9 by ~/.claude/bin/md2html; edit the .md, then rerun -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upstream issue draft: nvidia_gpu shows 0° with newer nvidia-smi</title>
+<style>
+:root { --bg:#f4f1ea; --fg:#1d1b18; --muted:#6b655b; --card:#fffdf8; --line:#e2dccf; --accent:#2f6fde; --codebg:#f0ebe0; }
+@media (prefers-color-scheme: dark) { :root { --bg:#15171b; --fg:#e7e5e0; --muted:#9c978d; --card:#1e2127; --line:#30343c; --accent:#6ea0ff; --codebg:#262a31; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; }
+main { max-width:980px; margin:0 auto; padding:28px 16px 72px; }
+a { color:var(--accent); }
+code { font:13.5px/1.4 ui-monospace, "JetBrains Mono", monospace; background:var(--codebg); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
+pre { background:var(--codebg); border-radius:8px; padding:10px 12px; overflow-x:auto; } pre code { padding:0; background:none; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th, td { border:1px solid var(--line); padding:4px 9px; text-align:left; vertical-align:top; }
+th { background:var(--card); } img { max-width:100%; }
+.src { color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="src">Rendered from <code>upstream-issue.md</code></p>
+<h1 id="upstream-issue-draft-nvidia-gpu-shows-0-with-newer-nvidia-smi">Upstream issue draft: nvidia_gpu shows 0° with newer nvidia-smi</h1>
+<p>Target: <a href="https://github.com/greshake/i3status-rust/issues/new">https://github.com/greshake/i3status-rust/issues/new</a></p>
+<p>Search done 2026-11-17 (GitHub search API, repo greshake/i3status-rust, "nvidia_gpu temperature", "nvidia-smi float"): no open or closed issue about a float <code>temperature.gpu</code>. Related but different: #1769 (<code>[N/A]</code> fields, fixed in e473555 by mapping them to 0 via <code>unwrap_or_default()</code>, which is also what hides this bug).</p>
+<h2 id="title">Title</h2>
+<p>nvidia_gpu: temperature always shows 0° when nvidia-smi prints a float (<code>temperature.gpu</code>)</p>
+<h2 id="environment">Environment</h2>
+<ul><li>i3status-rust 0.40.1 (Arch Linux package)</li><li>nvidia-smi 620.70.06, NVML 620.70 (<code>nvidia-smi --version</code>)</li><li>GPU: NVIDIA GeForce RTX 5070 Ti</li></ul>
+<h2 id="steps-to-reproduce">Steps to reproduce</h2>
+<ol><li>Use a driver whose <code>nvidia-smi</code> prints <code>temperature.gpu</code> as a decimal number.</li><li>Configure the block with defaults:</li></ol>
+<p>``<code>toml [[block]] block = "nvidia_gpu" </code>``</p>
+<ol><li>Look at the block: the temperature part reads <code>0°</code> (and the state is always idle), while utilization and memory are correct.</li></ol>
+<h2 id="what-the-block-runs">What the block runs</h2>
+<p>From <code>src/blocks/nvidia_gpu.rs</code> (v0.40.1, <code>QUERY</code>/<code>FORMAT</code> consts and the spawn in <code>run</code>):</p>
+<pre><code>nvidia-smi -l 1 -i 0 --query-gpu=name,memory.total,utilization.gpu,memory.used,temperature.gpu,fan.speed,clocks.current.graphics,power.draw, --format=csv,noheader,nounits</code></pre>
+<p>Raw output on this machine (same query without <code>-l</code>):</p>
+<pre><code>NVIDIA GeForce RTX 5070 Ti, 16303, 81, 5433, 44.79, 32, 2880, 147.67</code></pre>
+<p>Fifth field (<code>temperature.gpu</code>) is <code>44.79</code>, a float.</p>
+<h2 id="expected">Expected</h2>
+<p>Temperature shows about <code>45°</code> and the idle/good/info/warning state follows it.</p>
+<h2 id="actual">Actual</h2>
+<p><code>0°</code>. No error is shown.</p>
+<h2 id="suspected-cause">Suspected cause</h2>
+<p>The field is declared <code>u32</code>: <a href="https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210">https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210</a> and parsed with <code>parse::&lt;u32&gt;().unwrap_or_default()</code> via the <code>parse!</code> macro, so <code>"44.79"</code> fails to parse and silently becomes 0: <a href="https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258">https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258</a> (same on master at the time of writing). <code>fan_speed: u32</code> uses the same path and would break the same way if a driver ever prints a decimal there.</p>
+<h2 id="suggested-fix">Suggested fix</h2>
+<p>Declare <code>temperature: f64</code>, parse with <code>f64</code> in the <code>parse!</code> call, and round where it is used: the state match (<code>info.temperature</code> compared against idle/good/info/warning) can compare the f64 directly, and <code>Value::degrees_c(info.temperature)</code> takes a float already (the block's other fields such as <code>utilization</code> are f64). If an integer display is preferred, use <code>.round()</code>.</p>
+</main>
+</body>
+</html>

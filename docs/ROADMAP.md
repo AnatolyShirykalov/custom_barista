@@ -46,7 +46,7 @@ Session 7 (2026-12-11), intake from other roadmaps, ranked (real bug + trivial f
 5. [x] **P2 roadmap-stamp line** [msg 20261201-172241-claude_setup-b9e7]: add the stamp-check bullet after "First run the Background checks". Done: `grep -c 'roadmap-stamp check' .claude/commands/roadmap.md` = 1. → `chore` (sonnet)
 6. [x] **P3 session options, Mode away** [msg 20261201-181348-claude_setup-05d1 + 20261201-191520-claude_setup-b768]: run `apply-texts.py` roadmap/wrapup/header with MODE `away`. → `chore` (sonnet)
 7. [x] **P4 template rules W13-W18, W22, E17-E19, W25** [msg 20261130-205946-claude_setup-91cd]: apply spec sections 3.1-3.5, 3.3a; `user-todo-caps docs/USER_TODO.html --check` passes. → `chore` (middle) Done 2026-12-11: roadmap.md, wrapup.md, agents (7 of 8; code-reviewer read-only), USER_TODO comment + caps pass (U-1 moved to backlog), Docs freshness row. Skipped: N1 push rule (we push), N3 (no such bullet). Details in docs/progress/recurring.md.
-8. [ ] **P5 html-only links + USER_TODO You:/Why:/checked** [msg 20261202-212238-claude_setup-1ce1 + 20261202-204828-claude_setup-4dc4]: `md2html --check docs/USER_TODO.html` prints nothing; open U-items rewritten, stamped `roadmap-todo checked`. → `chore` (middle)
+8. [x] **P5 html-only links + USER_TODO You:/Why:/checked** [msg 20261202-212238-claude_setup-1ce1 + 20261202-204828-claude_setup-4dc4]: `md2html --check docs/USER_TODO.html` prints nothing; open U-items rewritten, stamped `roadmap-todo checked`. → `chore` (middle)
 
 ### Background checks
 

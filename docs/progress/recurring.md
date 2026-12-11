@@ -198,3 +198,4 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 - 2026-12-11: P2 roadmap-stamp check bullet added to roadmap.md.
 - 2026-12-11: P3 session options and Mode: away texts applied to roadmap.md, wrapup.md, ROADMAP header.
 - 2026-12-11 P4 template rules W13-W18, W22, E17-E19, W25 applied (N1 push\/deploy clause and N3 skipped: project pushes and deploys itself, no permission bullet; U-1 moved to BACKLOG so user-todo-caps passes; Docs freshness row added, never run).
+- 2026-12-11: P5 done: upstream-issue.md rendered to .html; U-1 restored to USER_TODO (You:/Why:/checked, stamped); md2html --check clean, user-todo-caps caps_ok true; no .md links in docs/design questions pages.

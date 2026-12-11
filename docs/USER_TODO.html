@@ -21,6 +21,7 @@ code,pre{background:var(--code);border-radius:4px;font-size:.9em}code{padding:0 
 pre{padding:8px;overflow-x:auto}img,svg{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:4px}
 .mut{color:var(--mut)}svg text{fill:var(--fg);font:13px system-ui,sans-serif}svg .b{fill:var(--bg);stroke:var(--bd)}
 </style></head><body>
+<!-- todo-branch: master -->
 <h1>User TODO</h1>
 <p class="mut">Refreshed 2026-11-27 (wrapup 2). Answer decisions in chat; tell Claude when U-n is done.</p>
 
@@ -37,6 +38,14 @@ exit</pre></li>
 <pre>XDG_RUNTIME_DIR=/run/user/$(id -u) scripts/runner-queue.sh refresh-now
 XDG_RUNTIME_DIR=/run/user/$(id -u) scripts/runner-queue.sh | jq -c .</pre></li>
 <li><code>U1: statusline tap not installed</code> in the install output is fine: anatolii's Claude usage block uses the API fallback (anatolii has no custom Claude statusline script).</li></ol></section>
+
+<section id="now"><h2>Now</h2>
+<ul class="todos">
+<li class="todo">
+<h3><span class="uid">U-1</span> You: post the upstream GPU-temperature issue from your GitHub account; tell me the issue URL <span class="src">GPU block, laptop, 5 min, 2026-11-17, checked 2026-12-11 19:42</span></h3>
+<ol class="checks"><li>Open the draft and paste it as a new issue at github.com/greshake/i3status-rust/issues.</li><li>Send me the issue URL.</li></ol>
+<p class="note">Why: i3status-rust shows 0 degrees GPU temperature when nvidia-smi prints a float. Details: <a href="design/D3-i3status-rust/upstream-issue.html">upstream issue draft</a></p>
+</li></ul></section>
 
 <h2>Done</h2>
 <ul><li><b>U-2</b> runner block idle look: A (always shown, grey, fixed width), 2026-11-27.</li><li><b>U-3</b> GitLab token for the bar: done 2026-11-27. Fine-grained token, "Only my personal projects", CI/CD Pipeline + Runner read; saved to <code>~/.config/custom_barista/gitlab-token</code> (600). Tested: 200 on a personal project.</li><li><b>U-4</b> Project ids to watch: done 2026-11-27, superseded by G1g: projects come from the runner log; <code>runner-projects</code> is an optional extra.</li><li><b>U-5</b> monitor brightness/contrast look: B (two fields, scroll over the one to change), 2026-11-28.</li><li><b>U-6</b> runner privacy checks as anatolii: done 2026-11-28; files 700/600, no listen_address, no port, /tmp clean (hover dir untestable under <code>sudo -iu</code>, no session). Found: anatoly's <code>/run/user/1000/custom_barista</code> 755 → G2d.</li><li><b>U-7</b> runner block live job: done 2026-11-28, green <code>1/4</code> seen; network-drop check waived by user (rare case).</li></ul>
