@@ -383,14 +383,14 @@ done
 # disk2.sh / disk-io.sh (t1-t17): fixtures in testdata/disk2, no real disk
 K=$t/disk2; miss() { echo "FAIL $1: $2"; fail=$((fail+1)); }
 d2() { DISK2_MOUNTINFO=$K/${1} DISK2_FSTAB=$K/${2} DISK2_DF=$K/${3} DISK2_DF_ROOT=$K/df_root "$d/disk2.sh" "${@:4}"; }
-o=$(d2 mi_ok fstab_yes df_ok); check t1 "$o" "1.7TB" Idle
+o=$(d2 mi_ok fstab_yes df_ok); check t1 "$o" "1.7TB▁" Idle
 jq -e '(.text | contains("#777777")) and (has("icon") | not)' >/dev/null <<<"$o" && pass=$((pass+1)) || miss t1 "not dim, or icon"
 o=$(d2 mi_ok fstab_yes df_ok trouble); check t2 "$o" "" Idle
-o=$(d2 mi_ok fstab_yes df_180); check t3 "$o" "data2 180GB" Warning
+o=$(d2 mi_ok fstab_yes df_180); check t3 "$o" "data2 180GB▇" Warning
 o2=$(d2 mi_ok fstab_yes df_180 trouble); check t3b "$o2" "data2 180GB" Warning
 [ "$(jq -r .icon <<<"$o"),$(jq -r .icon <<<"$o2")" = null,disk_drive ] && pass=$((pass+1)) || miss t3 icon
-check t4 "$(d2 mi_ok fstab_yes df_200)" "data2 200GB" Warning
-check t5 "$(d2 mi_ok fstab_yes df_45)" "data2  45GB" Critical
+check t4 "$(d2 mi_ok fstab_yes df_200)" "data2 200GB▇" Warning
+check t5 "$(d2 mi_ok fstab_yes df_45)" "data2  45GB▇" Critical
 check t6 "$(d2 mi_none fstab_yes df_ok)" "data2 not mounted" Critical
 check t6b "$(d2 mi_none fstab_yes df_ok trouble)" "data2 not mounted" Critical
 for f in fstab_none fstab_noauto; do
@@ -400,6 +400,13 @@ done
 check t8 "$(d2 mi_ro fstab_yes df_ok)" "data2 read-only" Critical
 check t8b "$(d2 mi_emerg fstab_yes df_45)" "data2 read-only" Critical
 check t9 "$(d2 mi_ok fstab_yes df_bad)" "data2 ERR" Critical
+# t18: the bar cell, full eighths rounded down
+for r in '12: ' 13:▁ 50:▄ 87:▆ 88:▇ 99:▇ 100:█ '-: '; do
+  echo "1671679213568 1967831326720 ${r%%:*}%" >$gd/df18; o=$(DISK2_MOUNTINFO=$K/mi_ok DISK2_DF=$gd/df18 "$d/disk2.sh"); check "t18-${r%%:*}" "$o" "1.7TB${r#*:}" Idle
+done
+jq -r .text <<<"$o" | grep -qF "<span color='#777777' background='#333333'> </span>" && pass=$((pass+1)) || miss t18 "bar cell colours"
+# t19: / has the native bar of used space on DP-0 only
+grep -qF "<span color='#777777' background='#333333'>\$used.bar(v:true,max_value:" "$d/../config.toml" && ! grep -q 'used\.bar' "$d/../compact.toml" && pass=$((pass+1)) || miss t19 "native bar"
 # io MOUNTINFO SYS NOW STATEDIR [mode]
 io() { DISK2_MOUNTINFO=$K/$1 DISKIO_SYS=$K/$2 DISKIO_NOW=$3 DISKIO_STATE=$4 "$d/disk-io.sh" "${@:5}"; }
 s=$gd/io11; o=$(io mi_ok sys1 1000 $s); check t10 "$o" "R 0.0kB W 0.0kB" Idle
@@ -420,7 +427,7 @@ t15=; for n in 0 36000 999600 512000000; do
 done; [ "$t15" = "15 15 15 15 " ] && pass=$((pass+1)) || miss t15 "widths $t15"
 # t16: hover texts
 xp() { DISK2_MOUNTINFO=$K/$1 DISK2_FSTAB=$K/$2 DISK2_DF=$K/df_ok DISK2_DF_ROOT=$K/df_root DISKIO_SYS=$K/sys1 DISKIO_STATE=$gd/io16 "$d/explain.sh" $3; }
-o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Free space (GB = 10^9 bytes)\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"
+o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Number: free GB (10^9 bytes); small bar: used space\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"
 o=$(xp mi_none fstab_yes disk); [ "$(wc -l <<<"$o")" = 6 ] && grep -qx '/data2  not mounted' <<<"$o" && grep -qx 'Check: systemctl status data2.mount' <<<"$o" && pass=$((pass+1)) || miss t16-off "$o"
 o=$(xp mi_ro fstab_yes disk); grep -q '16% used, read-only$' <<<"$o" && grep -qx 'Check: journalctl -k -g ext4' <<<"$o" && pass=$((pass+1)) || miss t16-ro "$o"
 o=$(xp mi_none fstab_none disk); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -q data2 <<<"$o" && pass=$((pass+1)) || miss t16-d0 "$o"

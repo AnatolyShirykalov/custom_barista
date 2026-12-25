@@ -62,7 +62,8 @@ critical_mem = 98.9
 block = "disk_space"
 merge_with_next = true
 path = "/"
-format = " $icon $available.eng(prefix:G,w:3) "
+# small bar = used space; max_value = used + avail bytes of / (df -B1): update it when / gets another size
+format = " $icon $available.eng(prefix:G,w:3)<span color='#777777' background='#333333'>$used.bar(v:true,max_value:1867000000000)</span> "
 info_type = "available"
 alert_unit = "GB"
 warning = 100.0

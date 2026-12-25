@@ -5,8 +5,13 @@ WARN_GB=200; CRIT_GB=50
 export LC_ALL=C
 p=${DISK2_PATH:-/data2}; mi=${DISK2_MOUNTINFO:-/proc/self/mountinfo}; fstab=${DISK2_FSTAB:-/etc/fstab}; n=${p##*/}
 eng3() { awk -v v="$1" 'BEGIN { i = 3; while (v/1000^i >= 999.5 && i < 4) i++; x = v/1000^i; printf (x < 9.95 ? "%.1f" : "%3.0f") "%sB", x, substr("kMGT", i, 1) }'; }
+# used space as one bar cell, same rule as the native bar of the / block: full eighths, rounded down (an array: LC_ALL=C would cut a string by bytes)
+bar() {
+  local g=(' ' ▁ ▂ ▃ ▄ ▅ ▆ ▇ █) u=${pct%\%}; [[ $u =~ ^[0-9]+$ ]] || u=0
+  printf "<span color='#777777' background='#333333'>%s</span>" "${g[u*8/100]}"
+}
 # the normal-day text (state D6): an option switch (spec, "Switching") changes this function
-normal() { printf "<span color='#777777'>%s</span>" "$(eng3 "$free")"; }
+normal() { printf "<span color='#777777'>%s</span>%s" "$(eng3 "$free")" "$(bar)"; }
 # space PATH FILE: sets free, size, pct from df (or from FILE, for tests); false without a number
 space() {
   local line
@@ -27,7 +32,7 @@ if [ -z "$mounted" ]; then
 fi
 
 if [ "${1:-}" = list ]; then
-  echo "Free space (GB = 10^9 bytes)"
+  echo "Number: free GB (10^9 bytes); small bar: used space"
   if space / "${DISK2_DF_ROOT:-}"; then echo "/  $(eng3 "$free") free of $(eng3 "$size"), $pct used"; else echo "/  no answer from df"; fi
   hint=
   if [ -n "$mounted" ]; then
@@ -46,8 +51,8 @@ if [ -z "$mounted" ]; then
   if [ -n "$want" ]; then text="$n not mounted"; else text=; state=Idle; fi
 elif [ -n "$ro" ]; then text="$n read-only"
 elif ! space "$p" "${DISK2_DF:-}"; then text="$n ERR"
-elif (( free <= CRIT_GB * 1000000000 )); then text="$n $(eng3 "$free")"
-elif (( free <= WARN_GB * 1000000000 )); then text="$n $(eng3 "$free")"; state=Warning
+elif (( free <= CRIT_GB * 1000000000 )); then text="$n $(eng3 "$free")"; [ "${1:-}" = trouble ] || text+=$(bar)
+elif (( free <= WARN_GB * 1000000000 )); then text="$n $(eng3 "$free")"; state=Warning; [ "${1:-}" = trouble ] || text+=$(bar)
 else
   state=Idle
   if [ "${1:-}" = trouble ]; then text=; else text=$(normal); fi

@@ -75,3 +75,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: option switch stays in normal() of scripts/disk2.sh and the disk list in scripts/disk-io.sh. The 0.40.1 facts (hide_when_empty on json text, icon field, hidden blocks skipped before merge_with_next) checked in the source.
 - tried-failed: check 4's 2 GB write on / takes 0.5 s, so a single screenshot can miss it; took one every 0.6 s.
 - next: bar-designer review (DISK2 c).
+
+## DISK2 (b2) fill bars next to each disk's number (2026-12-25)
+- done: applied docs/design/DISK2-second-ssd/ac.patch (native `$used.bar` on /, `bar()` in scripts/disk2.sh, tests t18-t19); compact.toml unchanged; pass=334 fail=0; deployed, spec acceptance checks 1-6 ok (tmp/disk2/ac-*.png); needs bar-designer review. took ~5 min (box 10)
+- why: the bar's `max_value` in config.toml is used + avail bytes of / in digits and must follow the size of / (change it when / is resized or moved).
+- tried-failed: none.
+- next: bar-designer review (DISK2 c).
