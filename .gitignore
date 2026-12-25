@@ -1,5 +1,6 @@
 # logs and background-job output
 /log/
+/tmp/
 *.log
 # backups and editor/OS files
 *.bak

@@ -209,3 +209,6 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 ## 2026-12-11 Dependency updates
 - i3status-rust 0.40.1-2 installed = latest release v0.40.1 (2026-11-08): no changelog diff, no breaking keys. No pending pacman upgrades for it or the deps.
 - jq, xclip, yad, nvidia-smi, xdotool, node, ddcutil, flock present. Tests pass=285 fail=0; smoke of config.toml and compact.toml: no ERR/not found/error. No config change, no deploy needed.
+
+## 2026-12-25 Setup upgrade to roadmap-init v64
+- Commands, agents, roadmap, backlog and USER_TODO page brought from v0 to v64; new agents small-jobs, source-collector, lane-filler, backlog-merger (load next session). Agents now push under the `Push policy:` line. Kept project rules: `docs/working-agreements.md` section `setup-upgrades`. Not a roster check: row dates unchanged.

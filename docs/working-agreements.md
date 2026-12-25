@@ -4,7 +4,7 @@ User preferences for how work runs in this repo. Commands and agents cite them b
 
 ## Specialist agents (`specialists`, workflow; 2026-11-17)
 *Work goes to project agents, never general-purpose.*
-The main session coordinates; each item goes to the matching agent in `.claude/agents/` (`widget-builder`, `dep-updater`, `bar-designer`, `chore`, `researcher`, `code-reviewer`, `agent-curator`, `repo-janitor`, `context-auditor`). Reports ≤10 lines. One item per agent.
+The main session coordinates; each item goes to the matching agent in `.claude/agents/` (`widget-builder`, `dep-updater`, `bar-designer`, `chore`, `researcher`, `code-reviewer`, `agent-curator`, `repo-janitor`, `context-auditor`, `small-jobs`, `source-collector`, `lane-filler`, `backlog-merger`). Reports ≤10 lines. One item per agent.
 **Why:** set up with /roadmap-init.
 **How to apply:** no specialist fits → note it for the Agent roster check. [[parallel-ok]]
 
@@ -13,11 +13,12 @@ The main session coordinates; each item goes to the matching agent in `.claude/a
 **Why:** user: "you can run things in parallel, no limits if the subagents don't conflict".
 **How to apply:** parallel only for items with disjoint files; only one agent deploys/restarts the bar at a time; dependent items still wait for the final notification. The main session commits only named paths while agents run. [[specialists]]
 
-## Batched push (`batched-push`, git; 2026-11-17)
-*Agents commit, never push; main session pushes in batches.*
+## Batched push (`batched-push`, git; 2026-12-20, replaces the rule from 2026-11-17)
+*Agents push in batches under the roadmap's `Push policy:` line (solo repo, `master`).*
 Push about every 5 reviewed items, and always before `/clear`, at wrapup, before a tag. Reviewed work is never left unpushed.
-**Why:** user picked "Batched push, deploy freely".
-**How to apply:** agents' commit rule says "Do not push unless the prompt says so". [[deploy-freely]]
+**Why:** user 2026-12-20 (typed in the claude_setup session, for every roadmap): "agents should be able to push. The push rules could be different in every roadmap. If there are no other contributors, then almost no limitations: the agent can push whenever a batch of commits is ready, but still it should be a batch".
+**How to apply:** pushing is its own item (`chore`): tests on HEAD, `~/.claude/bin/push-policy check master`, then it pushes the tested hash. Other agents' commit rule stays "Do not push unless the prompt says so". [[deploy-freely]]
+Earlier rule (2026-11-17, user picked "Batched push, deploy freely"): agents commit, never push; main session pushes in batches.
 
 ## Deploy freely (`deploy-freely`, deploy; 2026-11-17)
 *Installing and restarting the live bar needs no confirmation.*
@@ -91,3 +92,10 @@ Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs fres
 *`docs/USER_TODO.html` always carries the "Always: update the bar for anatolii" section (sudo -iu anatolii, git pull, install.sh --no-restart, i3 restart in their session).*
 **Why:** user asked to "have it in the user_todo always".
 **How to apply:** never move it to Done; update it when install steps or anatolii-specific rules change.
+
+## Setup upgrades (`setup-upgrades`, setup; 2026-12-25)
+*Template rules this project does not take; `/roadmap-init check` does not offer them again. User 2026-12-25: "upgrade apply all recommended".*
+- 2026-12-25 v64 docs/USER_TODO.html, .claude/commands/wrapup.md: kept "done items move to Done with the date" (`user-todo`) over the template's "delete done items".
+- 2026-12-25 v64 .claude/commands/roadmap.md: kept "deploy without confirmation, builders deploy their own item" (`deploy-freely`) over the template's "a deploy is an agent item like a push".
+- 2026-12-25 v64 .claude/commands/roadmap.md: theme video steps left out while `docs/videos/config.json` is missing.
+- 2026-12-25 v64 docs/USER_TODO.html: test device stays off (the bar runs on this PC only).
