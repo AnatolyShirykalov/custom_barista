@@ -212,3 +212,90 @@ Tests 257/0, compact.toml in sync, no unrequested DDC writes on normal paths. Fi
 
 ## 2026-12-25 Setup upgrade to roadmap-init v64
 - Commands, agents, roadmap, backlog and USER_TODO page brought from v0 to v64; new agents small-jobs, source-collector, lane-filler, backlog-merger (load next session). Agents now push under the `Push policy:` line. Kept project rules: `docs/working-agreements.md` section `setup-upgrades`. Not a roster check: row dates unchanged.
+
+## Agent roster 2026-12-25
+
+- **done**: reviewed all 13 agent files against `docs/working-agreements.md`, the v64 upgrade diff (5 of them, incl. researcher, also diffed against the roadmap-init templates); commit 4751e32. No add, split, merge or retire.
+
+| Agent | Change | Why |
+|---|---|---|
+| bar-designer | before/after image per finding/option with the `docs/design/D5-bar-review/render/` method; opens the finished page with `xdg-open` | agreements of 2026-11-17/18 were missing from the file |
+| bar-designer | exact glyph + codepoint, fixed-width numbers, bars at the bottom, tray with the visible bar; "tooltip" = hover | agreements "Bar look preferences", "Tooltips mean hover" were missing or partial |
+| bar-designer | spec path `docs/design/<code>-<name>/spec.md` (was `<code>-<name>-spec.md`), page path to match; reports the USER_TODO line instead of writing it; `maim` dropped | matches D3, D4, G1, M1, T1, U1; old text contradicted its Common rules; `maim` is not installed |
+| widget-builder | "tooltip" = hover; after a deploy verify both bars run i3status-rs without error blocks; `i3-msg restart` for config-only edits | agreements "Tooltips mean hover", `deploy-freely` |
+
+- **why** (kept as is):
+  - No `model:` line in agent-curator, bar-designer and code-reviewer is intended: `~/.claude/skills/roadmap-init/SKILL.md` gives judgement agents the session's default (now `opus` in `~/.claude/settings.json`). None of the three ever had one. A session started on another model changes their tier.
+  - researcher `model: sonnet` is the template's value: sonnet for one quick question; the `/roadmap` command passes `model: opus` when it judges `source-collector` evidence.
+  - The v64 upgrade removed only old Common-rules and report wording; no project-specific line was lost.
+  - backlog-merger, lane-filler and source-collector have no or a shortened Common rules block; they match their templates.
+  - The four new agents have no runs in this project's notes before today; judge them at the next roster check.
+- **tried-failed**: per-agent context use for this project: no `.claude/bin/agent-usage`, and `~/.claude/bin/quality-report --by agent` was run without a project filter, so its numbers were not used as evidence.
+- **next**: next roster check: did small-jobs, lane-filler and backlog-merger get used here (queue and backlog are empty now)?
+
+Proposed backlog items: none.
+Last run text for the "Agent roster" row: 2026-12-25
+
+## Context diet 2026-12-25
+
+done: read-only audit, no settings changed; took ~5 min (box 5).
+why: baseline = first assistant usage of fresh main sessions. Token costs are estimates (listing chars / 4). Uses = tool_use calls in all 13 main + 123 subagent transcripts that exist for this project.
+tried-failed: none.
+next: main session asks the user which to apply (in .claude/settings.local.json unless shared), then checks /context.
+
+Baseline: ~47.6k (053c632c, 2026-12-25). Trend: ~48.4k (11-27), 47.6k (11-28), 41.2k (12-11). The other 12-25 session shows 62.2k because its first message was ~50k chars (vs ~12k).
+
+11-27 removals still hold (absent from today's listings): skillOverrides off (docx, pptx, xlsx, pdf, google-workspace, morning, concerts, import-memory, deep-research, chrome-browser, dataviz, artifact-capabilities/design/diagramming); Gmail/Calendar/Drive and claude-in-chrome denied; Go allow rules gone (allow []); gopls-lsp false in .claude/settings.local.json (still true in ~/.claude/settings.json). Nothing blocked by them seen (not searched for systematically).
+
+### Candidates, ranked by cost
+| # | item | ~tok | uses | why | setting (.claude/settings.local.json) |
+|---|---|---|---|---|---|
+| 1 | 13 design/image skills: brandkit, brutalist-skill, gpt-tasteskill, image-to-code-skill, imagegen-frontend-mobile/-web, minimalist-skill, redesign-skill, soft-skill, stitch-skill, taste-skill, -v1, -v2-experimental (+ output-skill, learning-page, tutorial-video: ~300 more) | 1450 (1750) | 0 | web/app design; this is an i3 bar. User kept them 11-27 | `skillOverrides: {"brandkit": "off", ...}` (names as listed; if ignored use the frontmatter name, e.g. "gpt-taste") |
+| 2 | catch-all agents: web-fetch, claude-code-guide, Explore, Plan, general-purpose, claude, statusline-setup | 1170 | 0 | CLAUDE.md: project agents only | `permissions.deny: ["Agent(general-purpose)", "Agent(Explore)", ...]`; web-fetch denial effect on WebFetch not tested (WebFetch used 32) |
+| 3 | claude-artifacts server (35 deferred tools + instructions) | 1170 | 0 | decision pages are local HTML | `permissions.deny: ["mcp__claude-artifacts"]` |
+| 4 | caveman plugin (7 skills, 3 agents, per-turn hook) | 1000 | 0 skill/agent calls; hook active | only if the terse mode is not wanted; user kept 11-27 | `enabledPlugins: {"caveman@caveman": false}` |
+| 5 | claude.ai Consensus (instructions, 23 tool names, 3 skills) | 890 | 0 | paper search, unrelated; see note | `deniedMcpServers: [{"serverName": "claude.ai Consensus"}]` |
+| 6 | built-in skills: claude-approvals, schedule, loop, steward, ship-local, plugin-authoring, workflow-authoring, keybindings-help, eval-builder, claude-api, init | 800 | 0 | not part of this project's process | `skillOverrides: {"schedule": "off", ...}` |
+| 7 | claude.ai Claude Docs + anthropic-skills:docs | 800 | 0 | repo docs are files; user kept connector 11-27 | `deniedMcpServers: [{"serverName": "claude.ai Claude Docs"}]`, `skillOverrides: {"anthropic-skills:docs": "off"}` |
+| 8 | anthropic-skills computer-use, built-in-browser | 450 | 0 | user kept 11-27 | `skillOverrides: {"anthropic-skills:computer-use": "off", "anthropic-skills:built-in-browser": "off"}` |
+| 9 | anthropic-skills android-/iphone-widget-builder | 420 | 0 | no phone widgets | `skillOverrides` off for both `anthropic-skills:*-widget-builder` |
+| 10 | claude-platform docs server | 250 | 0 | no Claude API code here | `permissions.deny: ["mcp__plugin_claude-platform_docs"]` (not tested) |
+| 11 | easel, claude-code-remote | 35 | 0 | negligible | `permissions.deny: ["mcp__easel", "mcp__claude-code-remote"]` |
+
+Consensus and source-collector: .claude/agents/source-collector.md lists mcp__claude_ai_Consensus__search; denying the server removes that tool (the agent keeps WebSearch/WebFetch; no source-collector run in these transcripts). Middle option: keep the server, set the 3 `claude_ai_Consensus:*` skills off (~170 tok).
+
+Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-review, run, update-config, fewer-permission-prompts, skill-creator, project agents, subagent-rows mod, deferred built-ins (~75 tok; WebSearch used 8).
+
+## Git hygiene 2026-12-25
+- done: classified all 265 tracked files (scripts + fixtures, config, docs/design incl. 118 PNGs, progress/archive, .claude agents/commands); largest 48 KB; no caches, dumps, .env, keys or real secrets (testdata/u1 tokens are fake). Commit f87df48: `!scripts/testdata/**/*.log` in .gitignore (tracked fixture scripts/testdata/reboot/pacman.log matched `*.log`). took ~3 min (box 5)
+- why: docs/progress/access-audit-2026-11-27.md (mode 600) is not tracked, has no commit in any ref, and is excluded by .git/info/exclude, so nothing reached the public GitHub repo; its content was not read. That exclude is local to this clone, which is enough as the file exists only here; .gitignore left as is for it.
+- tried-failed: `gh repo view` (gh not logged in); visibility taken from an unauthenticated GitHub API request (HTTP 200 = public).
+- next: none
+- Last run: 2026-12-25
+
+## 2026-12-25 Widget health + Backlog tidy (chore)
+
+- done: Widget health. `bash scripts/test.sh` pass=285 fail=0. Smoke config.toml and compact.toml (6 s, real machine): 0 `ERR`/`not found`/`error`. Real data seen for load, temperature (hwmon), freq (sysfs), memory, disk, GPU (31 C, 1.5GB), net, runner-queue (0/4 +0), Claude usage (config.toml), keyboard, brightness/contrast (ddc state read_err=0 on both), sound (70%), time. Battery, reboot-needed and one net block render nothing (no text to check). Both live bars run i3status-rs 0.40.1 (pids 184711 config, 184710 compact).
+- done: upgrades since 2026-11-28 that a block could depend on: linux 7.3.6 -> 7.3.10, nvidia-open/nvidia-utils -> 620.85.02, wireplumber 0.5.19 -> 0.5.21, systemd 262.2 -> 263, nodejs -> 26.15.1. The list was filtered by package name (i3status-rust, ddcutil, jq, pipewire did not appear). No breakage seen.
+- done: ddcutil journal since 2026-12-12: kernel log no ddcutil/i2c errors; no ddcutil/i3status coredumps. User journal: 302 ddcutil lines; outside 2026-12-25 19:35 only the informational `dpms_check_drm_asleep` line (at logins/resumes). At 2026-12-25 19:35 a burst of 268 lines with 21 `flock() for /dev/i2c-3|4 failed` (9 on i2c-3, 12 on i2c-4). Cause not determined; state files show read_err=0 afterwards.
+- done: Backlog tidy. docs/BACKLOG.md has no items (the one `[ ]` match is the format text). Open decisions older than 14 days: U-1 only (asked 2026-11-17, 38 days; reworded 2026-12-25; default waits).
+- why: read-only run, no fixes.
+- tried-failed: first grep for error context exceeded ugrep's regex limit; repeated with plain counts.
+- next: add the backlog line below; set "Last run" of Widget health and Backlog tidy to 2026-12-25. took ~3 min (box 5)
+- main session: the 19:35 burst was not the bar. The journal shows `ddcutil --display 1|2 getvcp 10|12 --brief` from session-6.scope; scripts/monitor-ddc.sh only calls `--bus` and `detect --terse`. Who ran it was not found. No item queued.
+
+## Look/usability pass 2026-12-25 (bar-designer)
+- **done**: inspected 3 live screenshots of each bar (DP-0 full, DP-2 compact; bar strip only, zoomed 2.3-3x). Kept: `tmp/recurring/look-dp0.png`, `tmp/recurring/look-dp2.png`, `tmp/recurring/ddc-gap-before-after.png` (top = live, bottom = mock).
+  - Glyphs: every visible icon renders on both bars, no tofu, including brightness (half-ray sun) and contrast (half disc), which are easy to tell apart.
+  - Widths: 60 samples over ~42 s of both bars' status lines, all 29 pieces kept a constant character count.
+  - Colors: dim icons and one accent per state hold (load and CPU temp yellow at the time, usage green); freq palette as agreed.
+  - Runner idle look: grey `0/4  +0` on both bars, as decided (G1 Q1 A); reads as idle.
+  - Brightness/contrast: values match the hover text of each bar's own monitor (DP-0 93/53, DP-2 35/30).
+- **findings** (ready backlog lines):
+  1. [obvious fix, small] Brightness/contrast spacing is uneven: `scripts/monitor-ddc.sh:54` puts a space on both sides of its text and the custom block's default format adds another pair. Measured on DP-0 and DP-2: number -> next icon is 37 px (brightness -> contrast) and 31 px (contrast -> volume), against 25 px before brightness and 21-25 px between other merged fields. Fix: drop the trailing space in the printf (`%s "` -> `%s"`), keep the leading one; expected gaps 25/25/19 px. The %3d slot stays, so width stays constant. Done when: `scripts/test.sh` rows d1, d1c, d2 (and any other row with the trailing space) expect the new text, test.sh has 0 fails, deployed, and crops of both bars show brightness -> contrast equal to US -> brightness. -> widget-builder
+  2. [obvious fix, very small; low value] Runner hover text when idle ends in headers with nothing under them (`Running 0/4:` and `Pending 0 (API, 49s ago):`), which looks like a cut-off list. `scripts/runner-queue.sh` `list()`: print the colon only when job rows follow. Done when: idle `runner-queue.sh list` prints `Running 0/4` and `Pending 0 (API, … ago)` without a colon, headers with rows keep it, test.sh has 0 fails. -> widget-builder (same item as 1)
+  - Taste choices for the user: none.
+- **why**: 1 keeps one of the two extra spaces because removing both would make number -> next icon as tight as icon -> own number (13 px), so the pairs would blur together. The 2026-11-28 M1 review accepted the 6-character script text; it did not count the format's own two spaces, so this corrects that, not the Q1 decision.
+- **tried-failed**: none.
+- **not checked**: states not on screen (reboot, battery, Wi-Fi, runner running/pending/ERR, ddc stale/failed, MUT, 100%); hover popups on screen (text only read via `scripts/explain.sh`, pointer not moved).
+- **next**: main session merges this note and queues findings 1+2 as one widget-builder item.
