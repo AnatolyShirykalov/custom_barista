@@ -26,11 +26,12 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Recurring checks round (session 8, 2026-12-25): notes go to `tmp/recurring/<agent>.md`, main session merges them into `docs/progress/recurring.md`. Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet audit (choice is U-8). Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (started 19:50; options: away ctx=300k agents=70 lane=10): bar-designer → read-only (Look pass); chore → read-only (Widget health + Backlog tidy)
+Running (started 19:50; options: away ctx=300k agents=70 lane=10): bar-designer → read-only (Look pass); bar-designer → `docs/design/DISK2-second-ssd/` (DISK2 a); chore → read-only (Widget health + Backlog tidy)
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-_(empty; backlog empty too. Next: recurring checks with oldest Last run: Agent roster, Context diet, Git hygiene, Backlog tidy, Look/usability, all 2026-11-27)_
+1. [ ] DISK2 (user 2026-12-25): the bar shows something about the second SSD (`/data2`, ext4 on `/dev/mapper/data2`, NVMe `nvme1n1`, fstab `nofail`), without a second copy of the disk block: that takes too much space and adds noise. (a) spec + decision page `docs/design/DISK2-second-ssd/` → bar-designer; (b) after (a): build the recommended option → widget-builder; (c) after (b): review → bar-designer. Done when: free space and trouble on `/data2` can be seen on both bars per the spec, tests green, deployed.
+2. [ ] Push batch (after the running checks are reviewed) → chore.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
