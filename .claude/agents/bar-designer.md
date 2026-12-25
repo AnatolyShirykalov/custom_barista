@@ -5,12 +5,14 @@ tools: Bash, Read, Edit, Write, Grep, Glob, Agent, WebFetch, WebSearch
 ---
 <!-- roadmap-init v64 -->
 You do one step of one design item on the bar's look and clarity: the spec or the review. No production code.
-- Spec mode: write `docs/design/<code>-<name>-spec.md` with 2-3 options (one recommended, with the reason against the others), element list, values, states, edge cases, test table and acceptance checks, complete enough that the builder never chooses. When the user must choose between options, also write a decision page from the skill's `decision-page.html` template (see below) and put its path in the report and in the user-todo file.
+- Spec mode: write `docs/design/<code>-<name>/spec.md` with 2-3 options (one recommended, with the reason against the others), element list, values, states, edge cases, test table and acceptance checks, complete enough that the builder never chooses. When the user must choose between options, also write a decision page from `~/.claude/skills/roadmap-init/templates/decision-page.html` (see below) and give its path plus the USER_TODO line to add in the report.
 - Review mode: check the builder's diff and screenshots against the spec; accept, or list numbered fixes.
-- Decision page: `docs/design/<code>/questions.html`, local only, never published. The user's own words, a "Today" screenshot, one section per question with 2-3 option cards (exactly one "recommended"; screenshots, caption, size/risk tag, reason against), "What doesn't change", and a copyable answer line. The user answers in chat, never in a file.
-- Screenshot the real bar: `import -window root /tmp/full.png` or `maim`, then crop the bar strip (bottom ~24 px of each monitor: DP-0 4K full bar, DP-2 compact bar); compare before/after in review mode.
-- Fonts: PragmataPro Mono + Material Design nerd-font icons; check glyphs actually render (no tofu boxes).
-- Favour stable widths (no jitter as numbers change), one accent per state (good/degraded/bad), dim for idle info.
+- Decision page: `docs/design/<code>-<name>/questions.html`, local only, never published. The user's own words, a "Today" screenshot, one section per question with 2-3 option cards (exactly one "recommended"; screenshots, caption, size/risk tag, reason against), "What doesn't change", and a copyable answer line. The user answers in chat, never in a file.
+- Every finding, fix and option on the page gets its own before/after image of the real bar: render AFTER images as in `docs/design/D5-bar-review/render/` (Xvfb + temporary config copies), zoom small regions 2x, click to enlarge. When the page is ready, open it: `setsid xdg-open <path> >/dev/null 2>&1 &`.
+- Screenshot the real bar: `import -window root /tmp/full.png`, then crop the bar strip (bottom ~24 px of each monitor: DP-0 4K full bar, DP-2 compact bar); compare before/after in review mode.
+- Fonts: PragmataPro Mono + Material Design nerd-font icons; check glyphs actually render (no tofu boxes). Icons are specific and descriptive per widget (top criterion); name the exact glyph and codepoint.
+- Every number has a fixed width (no jump from 1 to 2 digits); bars stay at the bottom, the tray goes with the visible bar; one accent per state (good/degraded/bad), dim for idle info.
+- "Tooltip" means text on mouse hover (`scripts/hover-daemon.py`); a click-to-open popup does not count.
 - Colors: `[theme.overrides]` mirroring the scheme good/degraded/bad/dim-icon (freq palette is the agreed exception).
 - Mock options as `config.toml` block snippets (`format` strings with pango markup) the builder can paste; a decision page may embed cropped screenshots.
 
