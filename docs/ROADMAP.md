@@ -26,12 +26,12 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Recurring checks round (session 8, 2026-12-25): all but Docs freshness, Dependency updates and Code review (last 2026-12-11). Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet (CTX-DIET D1-D4 applied in `.claude/settings.local.json`, untracked); Widget health + Backlog tidy (285 tests pass, both bars fine); Look/usability pass (two small fixes, LOOK1 3d0a3b4, live). Notes merged into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (started 19:50; options: away ctx=300k agents=70 lane=10): chore → push batch, detached worktree;
+Running: none (options: away ctx=300k agents=70 lane=10)
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
 1. [x] DISK2 (user 2026-12-25): second SSD `/data2` on the bar: grey free-space number and a used-space fill bar next to each disk's number on DP-0, compact bar only in trouble, read/write speed of both disks added up. Specs `docs/design/DISK2-second-ssd/spec.md`, `spec-ac.md`; commits bdedc7d, b887d87, 84a5b68; review accepted; 335 tests pass; live. `max_value` in `config.toml` must follow the size of `/`.
-2. [ ] Push batch (DISK2) → chore.
+2. [x] Push batches: f044309, 83041a1 on origin/master.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
