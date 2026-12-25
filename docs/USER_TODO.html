@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- roadmap-init v64 -->
-<!-- next-uid: U-8 -->
+<!-- next-uid: U-9 -->
 <!-- todo-branch: master -->
 <!-- USER_TODO page (roadmap-init template). Open actions for the user only. Editing rules for sessions and agents:
      - Every action has a code U-<n> in span.uid: sequential, never reused. Take the code from the next-uid comment above and bump it; a deleted item's code is never given out again. The user reports results by code ("U-3 done").
@@ -121,7 +121,7 @@ footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line);
   <p class="hint">A few minutes at the machine.</p>
   <ul class="todos">
 <li class="todo">
-<h3><span class="uid">U-1</span> You: comment on the upstream GPU-temperature issue from your GitHub account; tell me when posted <span class="src">GPU block, laptop, 5 min, 2026-11-17, checked 2026-12-25 19:50</span></h3>
+<h3><span class="uid">U-1</span> You: comment on the upstream GPU-temperature issue from your GitHub account; tell me when posted <span class="src">GPU block, laptop, 5 min, 2026-11-17, checked 2026-12-25 19:52</span></h3>
 <ol class="checks"><li>Open <a href="https://github.com/greshake/i3status-rust/issues/2351">issue 2351</a> (someone else reported the same bug on 2026-12-01, without the cause).</li><li>Paste the comment text from the draft.</li><li>Tell me "U-1 posted".</li></ol>
 <p class="note">Why: i3status-rust shows 0 degrees GPU temperature when nvidia-smi prints a float. Details: <a href="design/D3-i3status-rust/upstream-issue.html">comment draft</a></p>
 </li>
@@ -132,6 +132,11 @@ footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line);
   <h2><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg></span>Decide</h2>
   <p class="hint">Decision pages: answer in chat with the line at their bottom.</p>
   <ul class="todos">
+  <li class="todo">
+    <h3><span class="uid">U-8</span> You: pick which unused tools stop loading here; tell me the answer line <span class="src">context diet, 2026-12-25, checked 2026-12-25 19:52</span></h3>
+    <ol class="checks"><li>Open the decision page below, tick what should stop loading.</li><li>Paste the line at its bottom into the chat.</li></ol>
+    <p class="note">Why: each session here starts with about 47,600 tokens, part of it tools never used. Until you answer, nothing changes. Page: <a href="design/CTX-DIET/questions.html">what to stop loading</a></p>
+  </li>
   </ul>
 </section>
 
