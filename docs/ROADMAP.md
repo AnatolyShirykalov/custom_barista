@@ -24,9 +24,9 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 ## In flight
 
-No agent running. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
+Recurring checks round (session 8, 2026-12-25): notes go to `tmp/recurring/<agent>.md`, main session merges them into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: none
+Running (started 19:50; options: away ctx=300k agents=70 lane=10): agent-curator → `.claude/agents/*`; context-auditor → read-only; repo-janitor → `.gitignore`, `git rm --cached`; bar-designer → read-only (Look pass); chore → read-only (Widget health + Backlog tidy); chore → memory folder, `docs/working-agreements.md` (MEM-OFF [msg 20261220-175607-claude_setup-0b21] + missing agreement slugs); small-jobs → `docs/design/D3-i3status-rust/upstream-issue.md`, `.html` (U-1 comment text)
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -40,7 +40,7 @@ none
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-- R2 leftover: old marker line in `~/.claude/bin/claude-statusline` (tap runs twice, harmless); waits on msg 20261211-194745-custom_barista-bd87 to claude_setup. Check: `grep -c "custom_barista: rate_limits tap" ~/.claude/bin/claude-statusline` = 0 → remove this line.
+none
 
 ## Recurring checks
 
@@ -75,4 +75,4 @@ Older decisions (2026-11-17/18): `docs/roadmap-archive/2026-11.md`.
 
 Each line carries its question text on the same line (E11: `U-16 (keep the end summary? yes / no)`), then `asked <date>` or `ask when <trigger>`; `/wrapup` asks those whose trigger has passed.
 
-- Post the upstream issue `docs/design/D3-i3status-rust/upstream-issue.html` (user action, from own GitHub account). asked 2026-11-17, still pending 2026-12-11 (USER_TODO U-1); default: waits (no action without the user).
+- U-1 (post the float-temperature cause as a comment on upstream issue #2351, opened by someone else 2026-12-01, from own GitHub account?). asked 2026-11-17, reworded 2026-12-25; default: waits (no action without the user).
