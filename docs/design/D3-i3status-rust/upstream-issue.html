@@ -1,52 +1,98 @@
-<!-- Generated from upstream-issue.md sha256=780b5ead3c2cfe8d1f6f123b2778640e420f7e96689a92317694c1fdb07433b9 by ~/.claude/bin/md2html; edit the .md, then rerun -->
+<!-- Generated from upstream-issue.md sha256=01ccfe1da2a2ce9da5e01ba8f11910534d54cba4f1735a3bd8b5798da8d3772c by ~/.claude/bin/md2html; edit the .md, then rerun -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src file: data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upstream issue draft: nvidia_gpu shows 0° with newer nvidia-smi</title>
 <style>
-:root { --bg:#f4f1ea; --fg:#1d1b18; --muted:#6b655b; --card:#fffdf8; --line:#e2dccf; --accent:#2f6fde; --codebg:#f0ebe0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#15171b; --fg:#e7e5e0; --muted:#9c978d; --card:#1e2127; --line:#30343c; --accent:#6ea0ff; --codebg:#262a31; } }
+:root { color-scheme:light dark; --bg:#f3f1ec; --fg:#1c1b19; --muted:#6a655c; --card:#ffffff; --line:#e3ded3; --accent:#2b63d9; --accent-soft:#e6eefc; --codebg:#f2efe8; --zebra:#faf8f4; --shadow:0 1px 2px rgba(20,18,14,.06), 0 4px 16px rgba(20,18,14,.06); --head1:#2b63d9; --head2:#7a4fd6; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111318; --fg:#e8e6e1; --muted:#9a958b; --card:#1a1d24; --line:#2c313b; --accent:#7aa7ff; --accent-soft:#1f2a40; --codebg:#232832; --zebra:#1e222a; --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35); --head1:#28406f; --head2:#4a2f78; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; }
-main { max-width:980px; margin:0 auto; padding:28px 16px 72px; }
-a { color:var(--accent); }
-code { font:13.5px/1.4 ui-monospace, "JetBrains Mono", monospace; background:var(--codebg); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
-pre { background:var(--codebg); border-radius:8px; padding:10px 12px; overflow-x:auto; } pre code { padding:0; background:none; }
-table { border-collapse:collapse; display:block; overflow-x:auto; } th, td { border:1px solid var(--line); padding:4px 9px; text-align:left; vertical-align:top; }
-th { background:var(--card); } img { max-width:100%; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16.5px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
+main { max-width:980px; margin:0 auto; padding:0 16px 72px; }
+.page-head { margin:0 -16px 28px; padding:36px 28px 22px; border-radius:0 0 16px 16px; background:linear-gradient(135deg, var(--head1), var(--head2)); color:#fff; box-shadow:var(--shadow); }
+.page-head h1 { margin:0 0 6px; font-size:2rem; line-height:1.2; color:#fff; }
+.page-head .src { color:rgba(255,255,255,.82); margin:0; } .page-head .src code { background:rgba(255,255,255,.16); color:#fff; }
+h1, h2, h3, h4, h5, h6 { line-height:1.25; letter-spacing:-.01em; } h1 { font-size:2rem; } h2 { font-size:1.45rem; margin:0 0 .6em; } h3 { font-size:1.15rem; margin:1.4em 0 .5em; } h4, h5, h6 { font-size:1rem; }
+section.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 24px; margin:0 0 20px; box-shadow:var(--shadow); }
+section.card > :last-child { margin-bottom:0; }
+p, ul, ol { margin:0 0 .9em; } li { margin:.2em 0; } li > ul, li > ol { margin:.2em 0; }
+a, a:visited { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px; } a:hover { text-decoration-thickness:2px; }
+code { font:.85em/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--codebg); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
+pre { background:var(--codebg); border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow-x:auto; } pre code { padding:0; background:none; font-size:.85rem; overflow-wrap:normal; }
+.table-wrap { overflow:auto; max-height:80vh; margin:0 0 1em; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:separate; border-spacing:0; width:100%; font-size:.94rem; }
+th, td { padding:7px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+th { position:sticky; top:0; z-index:1; background:var(--accent-soft); font-weight:600; }
+tbody tr:nth-child(even) td { background:var(--zebra); } tbody tr:last-child td { border-bottom:0; }
+img { max-width:100%; height:auto; border-radius:6px; }
 .src { color:var(--muted); font-size:.85rem; }
+@media (max-width:600px) { body { font-size:16px; } .page-head { padding:26px 18px 16px; } .page-head h1 { font-size:1.6rem; } section.card { padding:16px; border-radius:12px; } }
+@media print { :root { --bg:#fff; --fg:#000; --card:#fff; --line:#bbb; --codebg:#f4f4f4; --zebra:#f7f7f7; --accent-soft:#eee; --shadow:none; } body { font-size:11pt; } main { max-width:none; padding:0; } .page-head { background:none; color:#000; box-shadow:none; margin:0 0 12pt; padding:0; } .page-head h1, .page-head .src, .page-head .src code { color:#000; background:none; } section.card { box-shadow:none; border-color:#bbb; } .table-wrap { max-height:none; overflow:visible; border:0; } th { position:static; } a, a:visited { color:#000; } pre { white-space:pre-wrap; } }
 </style>
 </head>
 <body>
 <main>
-<p class="src">Rendered from <code>upstream-issue.md</code></p>
+<header class="page-head">
 <h1 id="upstream-issue-draft-nvidia-gpu-shows-0-with-newer-nvidia-smi">Upstream issue draft: nvidia_gpu shows 0° with newer nvidia-smi</h1>
-<p>Target: <a href="https://github.com/greshake/i3status-rust/issues/new">https://github.com/greshake/i3status-rust/issues/new</a></p>
+<p class="src">Rendered from <code>upstream-issue.md</code></p>
+</header>
+<p>covers: upstream state of issue 2351 and release v0.40.1 as of 2026-12-25 19:50</p>
+<section class="card">
+<h2 id="comment-to-paste-on-issue-2351">Comment to paste on issue 2351</h2>
+<pre><code>Cause: nvidia-smi now prints temperature.gpu as a float (e.g. 44.79). The field is u32, so
+`parse::&lt;u32&gt;().unwrap_or_default()` fails and silently gives 0.
+
+Environment: i3status-rust 0.40.1, nvidia-smi 620.70.06, RTX 5070 Ti.
+
+Field: https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210
+Parse: https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258
+
+Suggested fix: declare `temperature` as f64 and parse it as f64.</code></pre>
+<p>Target: <a href="https://github.com/greshake/i3status-rust/issues/2351">https://github.com/greshake/i3status-rust/issues/2351</a> (post the comment above; open, opened by someone else).</p>
+<p>Background (the original new-issue draft below; do not post it as a new issue):</p>
 <p>Search done 2026-11-17 (GitHub search API, repo greshake/i3status-rust, "nvidia_gpu temperature", "nvidia-smi float"): no open or closed issue about a float <code>temperature.gpu</code>. Related but different: #1769 (<code>[N/A]</code> fields, fixed in e473555 by mapping them to 0 via <code>unwrap_or_default()</code>, which is also what hides this bug).</p>
+</section>
+<section class="card">
 <h2 id="title">Title</h2>
 <p>nvidia_gpu: temperature always shows 0° when nvidia-smi prints a float (<code>temperature.gpu</code>)</p>
+</section>
+<section class="card">
 <h2 id="environment">Environment</h2>
 <ul><li>i3status-rust 0.40.1 (Arch Linux package)</li><li>nvidia-smi 620.70.06, NVML 620.70 (<code>nvidia-smi --version</code>)</li><li>GPU: NVIDIA GeForce RTX 5070 Ti</li></ul>
+</section>
+<section class="card">
 <h2 id="steps-to-reproduce">Steps to reproduce</h2>
 <ol><li>Use a driver whose <code>nvidia-smi</code> prints <code>temperature.gpu</code> as a decimal number.</li><li>Configure the block with defaults:</li></ol>
 <p>``<code>toml [[block]] block = "nvidia_gpu" </code>``</p>
 <ol><li>Look at the block: the temperature part reads <code>0°</code> (and the state is always idle), while utilization and memory are correct.</li></ol>
+</section>
+<section class="card">
 <h2 id="what-the-block-runs">What the block runs</h2>
 <p>From <code>src/blocks/nvidia_gpu.rs</code> (v0.40.1, <code>QUERY</code>/<code>FORMAT</code> consts and the spawn in <code>run</code>):</p>
 <pre><code>nvidia-smi -l 1 -i 0 --query-gpu=name,memory.total,utilization.gpu,memory.used,temperature.gpu,fan.speed,clocks.current.graphics,power.draw, --format=csv,noheader,nounits</code></pre>
 <p>Raw output on this machine (same query without <code>-l</code>):</p>
 <pre><code>NVIDIA GeForce RTX 5070 Ti, 16303, 81, 5433, 44.79, 32, 2880, 147.67</code></pre>
 <p>Fifth field (<code>temperature.gpu</code>) is <code>44.79</code>, a float.</p>
+</section>
+<section class="card">
 <h2 id="expected">Expected</h2>
 <p>Temperature shows about <code>45°</code> and the idle/good/info/warning state follows it.</p>
+</section>
+<section class="card">
 <h2 id="actual">Actual</h2>
 <p><code>0°</code>. No error is shown.</p>
+</section>
+<section class="card">
 <h2 id="suspected-cause">Suspected cause</h2>
 <p>The field is declared <code>u32</code>: <a href="https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210">https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210</a> and parsed with <code>parse::&lt;u32&gt;().unwrap_or_default()</code> via the <code>parse!</code> macro, so <code>"44.79"</code> fails to parse and silently becomes 0: <a href="https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258">https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258</a> (same on master at the time of writing). <code>fan_speed: u32</code> uses the same path and would break the same way if a driver ever prints a decimal there.</p>
+</section>
+<section class="card">
 <h2 id="suggested-fix">Suggested fix</h2>
 <p>Declare <code>temperature: f64</code>, parse with <code>f64</code> in the <code>parse!</code> call, and round where it is used: the state match (<code>info.temperature</code> compared against idle/good/info/warning) can compare the f64 directly, and <code>Value::degrees_c(info.temperature)</code> takes a float already (the block's other fields such as <code>utilization</code> are f64). If an integer display is preferred, use <code>.round()</code>.</p>
+</section>
 </main>
 </body>
 </html>

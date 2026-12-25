@@ -1,6 +1,23 @@
 # Upstream issue draft: nvidia_gpu shows 0° with newer nvidia-smi
+covers: upstream state of issue 2351 and release v0.40.1 as of 2026-12-25 19:50
 
-Target: https://github.com/greshake/i3status-rust/issues/new
+## Comment to paste on issue 2351
+
+```
+Cause: nvidia-smi now prints temperature.gpu as a float (e.g. 44.79). The field is u32, so
+`parse::<u32>().unwrap_or_default()` fails and silently gives 0.
+
+Environment: i3status-rust 0.40.1, nvidia-smi 620.70.06, RTX 5070 Ti.
+
+Field: https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L210
+Parse: https://github.com/greshake/i3status-rust/blob/v0.40.1/src/blocks/nvidia_gpu.rs#L258
+
+Suggested fix: declare `temperature` as f64 and parse it as f64.
+```
+
+Target: https://github.com/greshake/i3status-rust/issues/2351 (post the comment above; open, opened by someone else).
+
+Background (the original new-issue draft below; do not post it as a new issue):
 
 Search done 2026-11-17 (GitHub search API, repo greshake/i3status-rust, "nvidia_gpu temperature", "nvidia-smi float"):
 no open or closed issue about a float `temperature.gpu`. Related but different: #1769 (`[N/A]` fields, fixed in e473555
