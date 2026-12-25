@@ -1,0 +1,99 @@
+diff --git a/config.toml b/config.toml
+index 0f01cc7..1df47a6 100644
+--- a/config.toml
++++ b/config.toml
+@@ -62,7 +62,8 @@ critical_mem = 98.9
+ block = "disk_space"
+ merge_with_next = true
+ path = "/"
+-format = " $icon $available.eng(prefix:G,w:3) "
++# small bar = used space; max_value = used + avail bytes of / (df -B1): update it when / gets another size
++format = " $icon $available.eng(prefix:G,w:3)<span color='#777777' background='#333333'>$used.bar(v:true,max_value:1867000000000)</span> "
+ info_type = "available"
+ alert_unit = "GB"
+ warning = 100.0
+diff --git a/scripts/disk2.sh b/scripts/disk2.sh
+index 5d086ff..f257f7c 100755
+--- a/scripts/disk2.sh
++++ b/scripts/disk2.sh
+@@ -5,8 +5,13 @@ WARN_GB=200; CRIT_GB=50
+ export LC_ALL=C
+ p=${DISK2_PATH:-/data2}; mi=${DISK2_MOUNTINFO:-/proc/self/mountinfo}; fstab=${DISK2_FSTAB:-/etc/fstab}; n=${p##*/}
+ eng3() { awk -v v="$1" 'BEGIN { i = 3; while (v/1000^i >= 999.5 && i < 4) i++; x = v/1000^i; printf (x < 9.95 ? "%.1f" : "%3.0f") "%sB", x, substr("kMGT", i, 1) }'; }
++# used space as one bar cell, same rule as the native bar of the / block: full eighths, rounded down (an array: LC_ALL=C would cut a string by bytes)
++bar() {
++  local g=(' ' ▁ ▂ ▃ ▄ ▅ ▆ ▇ █) u=${pct%\%}; [[ $u =~ ^[0-9]+$ ]] || u=0
++  printf "<span color='#777777' background='#333333'>%s</span>" "${g[u*8/100]}"
++}
+ # the normal-day text (state D6): an option switch (spec, "Switching") changes this function
+-normal() { printf "<span color='#777777'>%s</span>" "$(eng3 "$free")"; }
++normal() { printf "<span color='#777777'>%s</span>%s" "$(eng3 "$free")" "$(bar)"; }
+ # space PATH FILE: sets free, size, pct from df (or from FILE, for tests); false without a number
+ space() {
+   local line
+@@ -27,7 +32,7 @@ if [ -z "$mounted" ]; then
+ fi
+ 
+ if [ "${1:-}" = list ]; then
+-  echo "Free space (GB = 10^9 bytes)"
++  echo "Number: free GB (10^9 bytes); small bar: used space"
+   if space / "${DISK2_DF_ROOT:-}"; then echo "/  $(eng3 "$free") free of $(eng3 "$size"), $pct used"; else echo "/  no answer from df"; fi
+   hint=
+   if [ -n "$mounted" ]; then
+@@ -46,8 +51,8 @@ if [ -z "$mounted" ]; then
+   if [ -n "$want" ]; then text="$n not mounted"; else text=; state=Idle; fi
+ elif [ -n "$ro" ]; then text="$n read-only"
+ elif ! space "$p" "${DISK2_DF:-}"; then text="$n ERR"
+-elif (( free <= CRIT_GB * 1000000000 )); then text="$n $(eng3 "$free")"
+-elif (( free <= WARN_GB * 1000000000 )); then text="$n $(eng3 "$free")"; state=Warning
++elif (( free <= CRIT_GB * 1000000000 )); then text="$n $(eng3 "$free")"; [ "${1:-}" = trouble ] || text+=$(bar)
++elif (( free <= WARN_GB * 1000000000 )); then text="$n $(eng3 "$free")"; state=Warning; [ "${1:-}" = trouble ] || text+=$(bar)
+ else
+   state=Idle
+   if [ "${1:-}" = trouble ]; then text=; else text=$(normal); fi
+diff --git a/scripts/test.sh b/scripts/test.sh
+index 8555ca4..b9efbb7 100755
+--- a/scripts/test.sh
++++ b/scripts/test.sh
+@@ -383,14 +383,14 @@ done
+ # disk2.sh / disk-io.sh (t1-t17): fixtures in testdata/disk2, no real disk
+ K=$t/disk2; miss() { echo "FAIL $1: $2"; fail=$((fail+1)); }
+ d2() { DISK2_MOUNTINFO=$K/${1} DISK2_FSTAB=$K/${2} DISK2_DF=$K/${3} DISK2_DF_ROOT=$K/df_root "$d/disk2.sh" "${@:4}"; }
+-o=$(d2 mi_ok fstab_yes df_ok); check t1 "$o" "1.7TB" Idle
++o=$(d2 mi_ok fstab_yes df_ok); check t1 "$o" "1.7TB▁" Idle
+ jq -e '(.text | contains("#777777")) and (has("icon") | not)' >/dev/null <<<"$o" && pass=$((pass+1)) || miss t1 "not dim, or icon"
+ o=$(d2 mi_ok fstab_yes df_ok trouble); check t2 "$o" "" Idle
+-o=$(d2 mi_ok fstab_yes df_180); check t3 "$o" "data2 180GB" Warning
++o=$(d2 mi_ok fstab_yes df_180); check t3 "$o" "data2 180GB▇" Warning
+ o2=$(d2 mi_ok fstab_yes df_180 trouble); check t3b "$o2" "data2 180GB" Warning
+ [ "$(jq -r .icon <<<"$o"),$(jq -r .icon <<<"$o2")" = null,disk_drive ] && pass=$((pass+1)) || miss t3 icon
+-check t4 "$(d2 mi_ok fstab_yes df_200)" "data2 200GB" Warning
+-check t5 "$(d2 mi_ok fstab_yes df_45)" "data2  45GB" Critical
++check t4 "$(d2 mi_ok fstab_yes df_200)" "data2 200GB▇" Warning
++check t5 "$(d2 mi_ok fstab_yes df_45)" "data2  45GB▇" Critical
+ check t6 "$(d2 mi_none fstab_yes df_ok)" "data2 not mounted" Critical
+ check t6b "$(d2 mi_none fstab_yes df_ok trouble)" "data2 not mounted" Critical
+ for f in fstab_none fstab_noauto; do
+@@ -400,6 +400,13 @@ done
+ check t8 "$(d2 mi_ro fstab_yes df_ok)" "data2 read-only" Critical
+ check t8b "$(d2 mi_emerg fstab_yes df_45)" "data2 read-only" Critical
+ check t9 "$(d2 mi_ok fstab_yes df_bad)" "data2 ERR" Critical
++# t18: the bar cell, full eighths rounded down
++for r in '12: ' 13:▁ 50:▄ 87:▆ 88:▇ 99:▇ 100:█ '-: '; do
++  echo "1671679213568 1967831326720 ${r%%:*}%" >$gd/df18; o=$(DISK2_MOUNTINFO=$K/mi_ok DISK2_DF=$gd/df18 "$d/disk2.sh"); check "t18-${r%%:*}" "$o" "1.7TB${r#*:}" Idle
++done
++jq -r .text <<<"$o" | grep -qF "<span color='#777777' background='#333333'> </span>" && pass=$((pass+1)) || miss t18 "bar cell colours"
++# t19: / has the native bar of used space on DP-0 only
++grep -qF "<span color='#777777' background='#333333'>\$used.bar(v:true,max_value:" "$d/../config.toml" && ! grep -q 'used\.bar' "$d/../compact.toml" && pass=$((pass+1)) || miss t19 "native bar"
+ # io MOUNTINFO SYS NOW STATEDIR [mode]
+ io() { DISK2_MOUNTINFO=$K/$1 DISKIO_SYS=$K/$2 DISKIO_NOW=$3 DISKIO_STATE=$4 "$d/disk-io.sh" "${@:5}"; }
+ s=$gd/io11; o=$(io mi_ok sys1 1000 $s); check t10 "$o" "R 0.0kB W 0.0kB" Idle
+@@ -420,7 +427,7 @@ t15=; for n in 0 36000 999600 512000000; do
+ done; [ "$t15" = "15 15 15 15 " ] && pass=$((pass+1)) || miss t15 "widths $t15"
+ # t16: hover texts
+ xp() { DISK2_MOUNTINFO=$K/$1 DISK2_FSTAB=$K/$2 DISK2_DF=$K/df_ok DISK2_DF_ROOT=$K/df_root DISKIO_SYS=$K/sys1 DISKIO_STATE=$gd/io16 "$d/explain.sh" $3; }
+-o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Free space (GB = 10^9 bytes)\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"
++o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Number: free GB (10^9 bytes); small bar: used space\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"
+ o=$(xp mi_none fstab_yes disk); [ "$(wc -l <<<"$o")" = 6 ] && grep -qx '/data2  not mounted' <<<"$o" && grep -qx 'Check: systemctl status data2.mount' <<<"$o" && pass=$((pass+1)) || miss t16-off "$o"
+ o=$(xp mi_ro fstab_yes disk); grep -q '16% used, read-only$' <<<"$o" && grep -qx 'Check: journalctl -k -g ext4' <<<"$o" && pass=$((pass+1)) || miss t16-ro "$o"
+ o=$(xp mi_none fstab_none disk); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -q data2 <<<"$o" && pass=$((pass+1)) || miss t16-d0 "$o"
