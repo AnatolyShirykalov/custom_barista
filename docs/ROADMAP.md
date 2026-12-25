@@ -24,7 +24,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 ## In flight
 
-Recurring checks round (session 8, 2026-12-25): all but Docs freshness, Dependency updates and Code review (last 2026-12-11). Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet audit (choice is U-8); Widget health + Backlog tidy (285 tests pass, both bars fine); Look/usability pass (two small fixes → LOOK1). Notes merged into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
+Recurring checks round (session 8, 2026-12-25): all but Docs freshness, Dependency updates and Code review (last 2026-12-11). Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet (CTX-DIET D1-D4 applied in `.claude/settings.local.json`, untracked); Widget health + Backlog tidy (285 tests pass, both bars fine); Look/usability pass (two small fixes → LOOK1). Notes merged into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
 
 Running (started 19:50; options: away ctx=300k agents=70 lane=10): widget-builder → `scripts/monitor-ddc.sh`, `scripts/runner-queue.sh`, `scripts/test.sh`, `scripts/testdata/` (LOOK1); bar-designer → `docs/design/DISK2-second-ssd/` (DISK2 a);
 
@@ -42,7 +42,7 @@ none
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-none
+- CTX-DIET: next session start. Agents and `mcp__claude-artifacts` went off live 2026-12-25. Check: the five skills are absent from the session's listings, and its start size is under ~45.5k tokens (was ~47.6k) → remove this line; an item still listed: try its frontmatter name.
 
 ## Recurring checks
 
@@ -63,6 +63,7 @@ After about every 3 feature tasks, run the check with the oldest last-run date (
 
 ## Decisions made
 
+- 2026-12-25: CTX-DIET D1-D4: catch-all agents (all but web-fetch), claude-artifacts, phone widget skills, Consensus skills off in this project; web design skills, caveman, Claude Docs, built-in commands, computer-use skills stay (do not offer again before they change). Log: `docs/decisions.log`.
 Older decisions (2026-11-17/18): `docs/roadmap-archive/2026-11.md`.
 
 - 2026-11-28: G1e network-drop (`net`) check waived by user (rare case, no need for perfect resilience); live job check passed.
@@ -78,4 +79,3 @@ Older decisions (2026-11-17/18): `docs/roadmap-archive/2026-11.md`.
 Each line carries its question text on the same line (E11: `U-16 (keep the end summary? yes / no)`), then `asked <date>` or `ask when <trigger>`; `/wrapup` asks those whose trigger has passed.
 
 - U-1 (post the float-temperature cause as a comment on upstream issue #2351, opened by someone else 2026-12-01, from own GitHub account?). asked 2026-11-17, reworded 2026-12-25; default: waits (no action without the user).
-- U-8 (which unused tools and skills stop loading in this project? page `docs/design/CTX-DIET/questions.html`). asked 2026-12-25; default: nothing changes, waits for the answer (the user's 2026-11-27 picks stay in force).

@@ -3,6 +3,7 @@
 /tmp/
 *.log
 !scripts/testdata/**/*.log
+!docs/decisions.log
 # backups and editor/OS files
 *.bak
 *.bak*
