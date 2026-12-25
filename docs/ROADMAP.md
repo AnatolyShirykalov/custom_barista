@@ -26,11 +26,11 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Recurring checks round (session 8, 2026-12-25): all but Docs freshness, Dependency updates and Code review (last 2026-12-11). Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet (CTX-DIET D1-D4 applied in `.claude/settings.local.json`, untracked); Widget health + Backlog tidy (285 tests pass, both bars fine); Look/usability pass (two small fixes, LOOK1 3d0a3b4, live). Notes merged into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (started 19:50; options: away ctx=300k agents=70 lane=10): bar-designer → `docs/design/DISK2-second-ssd/` (DISK2 a);
+Running (started 19:50; options: away ctx=300k agents=70 lane=10): widget-builder → `scripts/`, `config.toml`, `compact.toml`, `i3/bars.conf.tmpl` (DISK2 b, option A/A);
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-1. [ ] DISK2 (user 2026-12-25): the bar shows something about the second SSD (`/data2`, ext4 on `/dev/mapper/data2`, NVMe `nvme1n1`, fstab `nofail`), without a second copy of the disk block: that takes too much space and adds noise. (a) spec + decision page `docs/design/DISK2-second-ssd/` → bar-designer; (b) after (a): build the recommended option → widget-builder; (c) after (b): review → bar-designer. Done when: free space and trouble on `/data2` can be seen on both bars per the spec, tests green, deployed.
+1. [ ] DISK2 (user 2026-12-25): the bar shows something about the second SSD (`/data2`, ext4 on `/dev/mapper/data2`, NVMe `nvme1n1`, fstab `nofail`), without a second copy of the disk block: that takes too much space and adds noise. (a) done 974df5b: `docs/design/DISK2-second-ssd/spec.md`, page `questions.html` (U-9); (b) after (a): build the recommended option → widget-builder; (c) after (b): review → bar-designer. Done when: the spec's acceptance checks pass (compact bar shows `/data2` only in trouble), tests green, deployed.
 2. [ ] Push batch after DISK2 (last pushed: f044309) → chore.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
@@ -78,3 +78,4 @@ Older decisions (2026-11-17/18): `docs/roadmap-archive/2026-11.md`.
 Each line carries its question text on the same line (E11: `U-16 (keep the end summary? yes / no)`), then `asked <date>` or `ask when <trigger>`; `/wrapup` asks those whose trigger has passed.
 
 - U-1 (post the float-temperature cause as a comment on upstream issue #2351, opened by someone else 2026-12-01, from own GitHub account?). asked 2026-11-17, reworded 2026-12-25; default: waits (no action without the user).
+- U-9 (DISK2: how should the second SSD look on the bar? Q1 grey number / icon / fill bars; Q2 speed of both disks / main only; page `docs/design/DISK2-second-ssd/questions.html`). asked 2026-12-25; default Q1-A, Q2-A in use; reversible, applies 2026-12-28.
