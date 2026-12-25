@@ -24,14 +24,18 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 ## In flight
 
-Recurring checks round (session 8, 2026-12-25): all but Docs freshness, Dependency updates and Code review (last 2026-12-11). Done this session: U-1 comment text (e2e4c6a); MEM-OFF auto-memory emptied, three agreement slugs added (9f14d9f); Git hygiene (f87df48); Agent roster (4751e32); Context diet (CTX-DIET D1-D4 applied in `.claude/settings.local.json`, untracked); Widget health + Backlog tidy (285 tests pass, both bars fine); Look/usability pass (two small fixes, LOOK1 3d0a3b4, live). Notes merged into `docs/progress/recurring.md`. Done recently (2026-12-11, session 7): H14/H14b ddcutil detect serialised + cached, failures keep state (journal check at next logins, setup roadmap verifies); R2/R2b install.sh writes statusline.d conf + small fixes; A1, P1-P5 claude_setup process rules (mailbox, stamp, session options, W13-W25 templates, html-only USER_TODO); recurring Docs freshness, Code review, Dependency updates. Archive: `docs/roadmap-archive/2026-12.md`.
+No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: none (options: away ctx=300k agents=70 lane=10)
+Running: chore push: wrapup batch (handed off 2026-12-25; check: `git fetch -q origin && git status -sb | head -1` shows no `ahead`; next /roadmap: run the check, remove this entry, re-queue the push if it is ahead)
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-1. [x] DISK2 (user 2026-12-25): second SSD `/data2` on the bar: grey free-space number and a used-space fill bar next to each disk's number on DP-0, compact bar only in trouble, read/write speed of both disks added up. Specs `docs/design/DISK2-second-ssd/spec.md`, `spec-ac.md`; commits bdedc7d, b887d87, 84a5b68; review accepted; 335 tests pass; live. `max_value` in `config.toml` must follow the size of `/`.
-2. [x] Push batches: f044309, 83041a1 on origin/master.
+Queue: 4/13 (short: the backlog is empty; new wishes from the user go first)
+
+1. [ ] DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
+2. [ ] Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
+3. [ ] Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
+4. [ ] Dependency updates check (recurring, last 2026-12-11) → dep-updater.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
@@ -64,15 +68,8 @@ After about every 3 feature tasks, run the check with the oldest last-run date (
 
 - 2026-12-25: DISK2: second SSD as a grey number and two small fill bars together, read/write speed of both disks added up.
 - 2026-12-25: CTX-DIET D1-D4: catch-all agents (all but web-fetch), claude-artifacts, phone widget skills, Consensus skills off in this project; web design skills, caveman, Claude Docs, built-in commands, computer-use skills stay (do not offer again before they change). Log: `docs/decisions.log`.
-Older decisions (2026-11-17/18): `docs/roadmap-archive/2026-11.md`.
+Older decisions (2026-11-17 to 28): `docs/roadmap-archive/2026-11.md`.
 
-- 2026-11-28: G1e network-drop (`net`) check waived by user (rare case, no need for perfect resilience); live job check passed.
-- 2026-11-28: M1 Q1 = B: brightness and contrast as two side-by-side fields, scroll over the one to change.
-- 2026-11-27: G1 Q1 idle look = A (always shown, grey `0/4  +0`, fixed width); already built.
-- 2026-11-27: runner block project list comes from the runner log (repo_url), the projects file is only an optional extra; U-4 dropped.
-- 2026-11-27: drop runner metrics for both users (replaces the metrics part of G1 option C): running count from `journalctl --user`, concurrent from config.toml, pending via API token; no TCP port.
-- 2026-11-27: G1 runner queue block data source C: running count from runner metrics (enable listen_address, restart runner) + pending jobs via GitLab API (read_api token in 0600 file, project id list).
-- 2026-11-20: T1 picks: Q1 B remove middle-click popups (hover only), Q2 A 500 ms delay then instant while sliding.
 
 ## Open decisions (ask the user)
 
