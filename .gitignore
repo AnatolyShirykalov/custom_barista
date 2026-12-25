@@ -2,6 +2,7 @@
 /log/
 /tmp/
 *.log
+!scripts/testdata/**/*.log
 # backups and editor/OS files
 *.bak
 *.bak*
