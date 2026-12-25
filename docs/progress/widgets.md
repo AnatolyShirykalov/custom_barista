@@ -81,3 +81,4 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: the bar's `max_value` in config.toml is used + avail bytes of / in digits and must follow the size of / (change it when / is resized or moved).
 - tried-failed: none.
 - next: bar-designer review (DISK2 c).
+- DISK2 (c) review fix (2026-12-25): done: scripts/disk2.sh `list` gives df 0.8 s per disk (2 s otherwise), test.sh t16-hang; why: hover-daemon.py gives up at 2 s; tried-failed: none; next: nothing. took ~3 min (box 5)

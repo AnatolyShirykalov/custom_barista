@@ -431,6 +431,10 @@ o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Number: free GB (10^9 bytes); small bar
 o=$(xp mi_none fstab_yes disk); [ "$(wc -l <<<"$o")" = 6 ] && grep -qx '/data2  not mounted' <<<"$o" && grep -qx 'Check: systemctl status data2.mount' <<<"$o" && pass=$((pass+1)) || miss t16-off "$o"
 o=$(xp mi_ro fstab_yes disk); grep -q '16% used, read-only$' <<<"$o" && grep -qx 'Check: journalctl -k -g ext4' <<<"$o" && pass=$((pass+1)) || miss t16-ro "$o"
 o=$(xp mi_none fstab_none disk); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -q data2 <<<"$o" && pass=$((pass+1)) || miss t16-d0 "$o"
+# t16-hang: df that never answers, list still ends before the hover daemon's 2 s
+mkdir -p $gd/hang; printf '#!/bin/sh\nexec sleep 10\n' >$gd/hang/df; chmod +x $gd/hang/df
+t0=$(date +%s%N); o=$(PATH=$gd/hang:$PATH DISK2_MOUNTINFO=$K/mi_ok DISK2_FSTAB=$K/fstab_yes "$d/disk2.sh" list); ms=$((($(date +%s%N)-t0)/1000000))
+(( ms < 2000 )) && grep -qx '/data2  no answer from df' <<<"$o" && pass=$((pass+1)) || miss t16-hang "${ms}ms $o"
 o=$(xp mi_ok fstab_yes io); [ "$o" = $'Disk read (R) and write (W) per second, both disks added up\n/  R 0.0kB  W 0.0kB\n/data2  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io "$o"
 o=$(xp mi_none fstab_none io); [ "$o" = $'Disk read (R) and write (W) per second\n/  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io0 "$o"
 o=$("$d/gen-compact.sh" -); grep -q 'disk2\.sh trouble"' <<<"$o" && ! grep -q 'disk-io\.sh' <<<"$o" && pass=$((pass+1)) || miss t17 "compact disk blocks"

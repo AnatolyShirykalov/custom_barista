@@ -13,10 +13,12 @@ bar() {
 # the normal-day text (state D6): an option switch (spec, "Switching") changes this function
 normal() { printf "<span color='#777777'>%s</span>%s" "$(eng3 "$free")" "$(bar)"; }
 # space PATH FILE: sets free, size, pct from df (or from FILE, for tests); false without a number
+# df limit per disk: list mode asks both disks and the hover daemon gives up after 2 s
+dfwait=2; [ "${1:-}" = list ] && dfwait=0.8
 space() {
   local line
   if [ -n "$2" ]; then line=$(tail -n1 "$2" 2>/dev/null)
-  else line=$(timeout 2 df -B1 --output=avail,size,pcent "$1" 2>/dev/null | tail -n1); fi
+  else line=$(timeout $dfwait df -B1 --output=avail,size,pcent "$1" 2>/dev/null | tail -n1); fi
   read -r free size pct <<<"$line"
   [[ $free =~ ^[0-9]+$ && $size =~ ^[0-9]+$ ]]
 }
