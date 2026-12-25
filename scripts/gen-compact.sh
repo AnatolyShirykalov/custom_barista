@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Generates compact.toml (DP-2 bar) from config.toml: points monitor-ddc.sh at the small bar's connector (output lines of i3/bars.conf.tmpl), drops disk_space, disk_iostats, the usage block and the net $ip;
+# Generates compact.toml (DP-2 bar) from config.toml: points monitor-ddc.sh at the small bar's connector (output lines of i3/bars.conf.tmpl), drops disk_space, disk-io.sh, the usage block and the net $ip;
+# disk2.sh runs in trouble mode (shown only when /data2 has a problem) and starts its own group there;
 # a block merged into a group whose rest is dropped loses merge_with_next.
 # Usage: gen-compact.sh [out]   (default: ../compact.toml; "-" for stdout). test.sh checks it is in sync.
 d=$(cd "$(dirname "$0")/.." && pwd); out=${1:-$d/compact.toml}
@@ -10,10 +11,12 @@ gen() {
     # a kept block whose group ends on a dropped block loses its merge flag (memory on DP-2)
     function flush() {
       if (buf == "") return
+      if (d2) sub(/\nmerge_with_next = true\n/, "\n", prev)
       if (!drop) { printf "%s", prev; prev = buf } else if (!merged) sub(/\nmerge_with_next = true\n/, "\n", prev)
-      buf = ""; drop = 0; merged = 0 }
+      buf = ""; drop = 0; merged = 0; d2 = 0 }
     /^\[\[block\]\]$/ { flush() }
-    /^block = "(disk_space|disk_iostats)"/ || /^command = .*claude-usage\.sh"/ { drop = 1 }
+    /^block = "disk_space"/ || /^command = .*(claude-usage|disk-io)\.sh"/ { drop = 1 }
+    /^command = .*disk2\.sh"/ { d2 = 1; sub(/disk2\.sh"/, "disk2.sh trouble\"") }
     /^merge_with_next = true$/ { merged = 1 }
     /^format = .*\$ip/ { sub(/ \$ip /, " ") }
     /^(command|cmd) = / { gsub("monitor-ddc.sh " mo, "monitor-ddc.sh " so) }

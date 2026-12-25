@@ -1,0 +1,2 @@
+33 2 253:0 / / rw,relatime shared:1 - ext4 /dev/mapper/cryptroot rw
+166 33 253:1 / /data2 ro,noatime shared:303 - ext4 /dev/mapper/data2 rw

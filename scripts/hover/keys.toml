@@ -25,7 +25,12 @@ key = "mem"
 block = "disk_space"
 key = "disk"
 [[key]]
-block = "disk_iostats"
+block = "custom"
+command = "disk2.sh"
+key = "disk"
+[[key]]
+block = "custom"
+command = "disk-io.sh"
 key = "io"
 [[key]]
 block = "custom"

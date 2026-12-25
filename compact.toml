@@ -60,6 +60,14 @@ critical_mem = 98.9
 
 [[block]]
 block = "custom"
+command = "~/projects/custom_barista/scripts/disk2.sh trouble"
+json = true
+interval = 20
+hide_when_empty = true
+format = "{ $icon |}$text.pango-str() "
+
+[[block]]
+block = "custom"
 command = "~/projects/custom_barista/scripts/gpu.sh"
 json = true
 interval = 2

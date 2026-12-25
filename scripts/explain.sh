@@ -7,8 +7,9 @@ case ${1:-} in
   temp)    t='CPU temperature, max of Tctl/Tccd1/Tccd2, deg C.\nDim from 60, yellow from 70.\nLeft click: toggle min / avg / max.' ;;
   freq)    t='CPU cores per frequency bucket (GHz, rounded):\none count per 1..6+ GHz, blue (1) to red (6+).\nNo state colours.' ;;
   mem)     t='Available memory, GB.\nYellow at 97.8% used, red at 98.9% used.' ;;
-  disk)    t='Free space on /, GB.\nYellow below 100 GB, red below 30 GB.\nNot on the DP-2 bar.' ;;
-  io)      t='Disk I/O of dm-0, kB/s: R read, W write.\nNot on the DP-2 bar.' ;;
+  disk)    t=$(timeout 5 "$(dirname "$0")/disk2.sh" list) ;;
+  io)      l=$(timeout 5 "$(dirname "$0")/disk-io.sh" list); both=; grep -qv '^/  ' <<<"$l" && both=', both disks added up'
+           t=$(printf 'Disk read (R) and write (W) per second%s\n%s' "$both" "$l") ;;
   gpu)     t='GPU temperature (deg C) and VRAM used (GB), nvidia-smi.\nYellow above 60 C, red above 70 C.\nGPU ERR: nvidia-smi failed.' ;;
   reboot)  t=$(printf 'Hidden unless a reboot or relogin is due (pacman.log).\nRed: running kernel replaced. Yellow: boot package upgraded.\nGrey relogin: session package upgraded.\n%s' "$(timeout 5 "$(dirname "$0")/reboot-needed.sh" list)") ;;
   runner)  t=$(printf 'GitLab runner (this user): running/concurrent, +pending in listed projects.\nGreen running, yellow pending or no network, red stuck >15 min or unit failed; grey idle/off.\nLeft click: refresh pending now. Right click: open the first job.\n%s' "$(timeout 5 "$(dirname "$0")/runner-queue.sh" list)") ;;

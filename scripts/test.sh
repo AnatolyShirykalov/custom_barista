@@ -85,10 +85,10 @@ printf '99, 16303\n' > "$cj"; o=$("$d/gpu.sh" "$cj"); printf '9, 5\n' > "$cj"; o
 [ "$(len "$o")" == "$(len "$o2")" ] && pass=$((pass+1)) || { echo "FAIL gpuwidth"; fail=$((fail+1)); }
 # compact.toml (DP-2 bar) is generated from config.toml and must be in sync and without the dropped parts
 "$d/gen-compact.sh" - | cmp -s - "$d/../compact.toml" && pass=$((pass+1)) || { echo "FAIL compact: out of sync, run scripts/gen-compact.sh"; fail=$((fail+1)); }
-grep -qE 'disk_space|disk_iostats|claude-usage\.sh|\$ip' "$d/../compact.toml" && { echo "FAIL compact: dropped block left"; fail=$((fail+1)); } || pass=$((pass+1))
-[ "$(grep -cE 'disk_space|disk_iostats|claude-usage\.sh"|\$ip ' "$d/../config.toml")" == 4 ] && pass=$((pass+1)) || { echo "FAIL compact: config.toml patterns changed, update gen-compact.sh"; fail=$((fail+1)); }
-# D5-R groups: 9 merge flags on DP-0 (6 separators + 2 ddc blocks + 1), 7 on DP-2; memory must not glue onto gpu on DP-2
-[ "$(grep -c '^merge_with_next = true$' "$d/../config.toml")" == 9 ] && [ "$(grep -c '^merge_with_next = true$' "$d/../compact.toml")" == 7 ] && pass=$((pass+1)) || { echo "FAIL groups: merge_with_next count"; fail=$((fail+1)); }
+grep -qE 'disk_space|disk-io\.sh|claude-usage\.sh|\$ip' "$d/../compact.toml" && { echo "FAIL compact: dropped block left"; fail=$((fail+1)); } || pass=$((pass+1))
+[ "$(grep -cE 'disk_space|disk-io\.sh|claude-usage\.sh"|\$ip ' "$d/../config.toml")" == 4 ] && pass=$((pass+1)) || { echo "FAIL compact: config.toml patterns changed, update gen-compact.sh"; fail=$((fail+1)); }
+# D5-R groups: 10 merge flags on DP-0 (6 separators + 2 ddc blocks + disk2 + 1), 7 on DP-2; memory must not glue onto gpu on DP-2
+[ "$(grep -c '^merge_with_next = true$' "$d/../config.toml")" == 10 ] && [ "$(grep -c '^merge_with_next = true$' "$d/../compact.toml")" == 7 ] && pass=$((pass+1)) || { echo "FAIL groups: merge_with_next count"; fail=$((fail+1)); }
 awk '/^\[\[block\]\]$/ { b = "" } /^block = / { b = $0 } /^merge_with_next/ && b ~ /memory/ { f = 1 } END { exit f }' "$d/../compact.toml" && pass=$((pass+1)) || { echo "FAIL compact: memory still merged"; fail=$((fail+1)); }
 # bars.conf generator: per state valid blocks (i3 -C when available); the tray never moves (bar-main, DP-0)
 printf 'CONFDIR=/x/conf\n' >"$gd/bars.env"
@@ -380,4 +380,51 @@ for c in ddc hoverrun hoverpy; do
   [ "$(stat -c %a "$xr/custom_barista")" = 700 ] && pass=$((pass+1)) || { echo "FAIL g2d-$c: parent mode $(stat -c %a "$xr/custom_barista")"; fail=$((fail+1)); }
   rm -rf "$xr"
 done
+# disk2.sh / disk-io.sh (t1-t17): fixtures in testdata/disk2, no real disk
+K=$t/disk2; miss() { echo "FAIL $1: $2"; fail=$((fail+1)); }
+d2() { DISK2_MOUNTINFO=$K/${1} DISK2_FSTAB=$K/${2} DISK2_DF=$K/${3} DISK2_DF_ROOT=$K/df_root "$d/disk2.sh" "${@:4}"; }
+o=$(d2 mi_ok fstab_yes df_ok); check t1 "$o" "1.7TB" Idle
+jq -e '(.text | contains("#777777")) and (has("icon") | not)' >/dev/null <<<"$o" && pass=$((pass+1)) || miss t1 "not dim, or icon"
+o=$(d2 mi_ok fstab_yes df_ok trouble); check t2 "$o" "" Idle
+o=$(d2 mi_ok fstab_yes df_180); check t3 "$o" "data2 180GB" Warning
+o2=$(d2 mi_ok fstab_yes df_180 trouble); check t3b "$o2" "data2 180GB" Warning
+[ "$(jq -r .icon <<<"$o"),$(jq -r .icon <<<"$o2")" = null,disk_drive ] && pass=$((pass+1)) || miss t3 icon
+check t4 "$(d2 mi_ok fstab_yes df_200)" "data2 200GB" Warning
+check t5 "$(d2 mi_ok fstab_yes df_45)" "data2  45GB" Critical
+check t6 "$(d2 mi_none fstab_yes df_ok)" "data2 not mounted" Critical
+check t6b "$(d2 mi_none fstab_yes df_ok trouble)" "data2 not mounted" Critical
+for f in fstab_none fstab_noauto; do
+  o=$(d2 mi_none $f df_ok 2>"$gd/t7"); rc=$?; check t7-$f "$o" "" Idle
+  [ $rc = 0 ] && [ ! -s "$gd/t7" ] && pass=$((pass+1)) || miss t7-$f "rc=$rc or stderr"
+done
+check t8 "$(d2 mi_ro fstab_yes df_ok)" "data2 read-only" Critical
+check t8b "$(d2 mi_emerg fstab_yes df_45)" "data2 read-only" Critical
+check t9 "$(d2 mi_ok fstab_yes df_bad)" "data2 ERR" Critical
+# io MOUNTINFO SYS NOW STATEDIR [mode]
+io() { DISK2_MOUNTINFO=$K/$1 DISKIO_SYS=$K/$2 DISKIO_NOW=$3 DISKIO_STATE=$4 "$d/disk-io.sh" "${@:5}"; }
+s=$gd/io11; o=$(io mi_ok sys1 1000 $s); check t10 "$o" "R 0.0kB W 0.0kB" Idle
+check t11 "$(io mi_ok sys2 1002 $s)" "R 512MB W 512MB" Idle
+[ "$(stat -c %a $s)" = 700 ] && pass=$((pass+1)) || miss t11 "state dir mode"
+check t11b "$(io mi_ok sys2 1002.2 $s)" "R 512MB W 512MB" Idle
+s=$gd/io12; io mi_swap sys1 1000 $s >/dev/null; check t12 "$(io mi_swap sys2swap 1002 $s)" "R 512MB W 512MB" Idle
+s=$gd/io13; io mi_ok sys2 1000 $s >/dev/null; check t13 "$(io mi_ok sys1 1002 $s)" "R 0.0kB W 0.0kB" Idle
+s=$gd/io13b; io mi_ok sys1 1000 $s >/dev/null; check t13b "$(io mi_swap sys2 1002 $s)" "R 0.0kB W 0.0kB" Idle
+s=$gd/io13c; io mi_ok sys1 1000 $s >/dev/null; check t13c "$(io mi_ok sys2 1031 $s)" "R 0.0kB W 0.0kB" Idle
+s=$gd/io14; io mi_none sys1 1000 $s >/dev/null; o=$(io mi_none sys2 1002 $s 2>"$gd/t14"); check t14 "$o" "R 512MB W 0.0kB" Idle
+[ ! -s "$gd/t14" ] && pass=$((pass+1)) || miss t14 stderr
+check t14b "$(io mi_nodisk sys1 1000 $gd/io14b)" "IO ERR" Critical
+t15=; for n in 0 36000 999600 512000000; do
+  s=$gd/io15-$n; mkdir -p $s; printf '1000\n/ 253:0 1000 1000 0 0\n' >$s/disk-io
+  mkdir -p $gd/sys15-$n/dev/block/253:0; echo "0 0 $((1000 + n*2/512)) 0 0 0 1000" >$gd/sys15-$n/dev/block/253:0/stat
+  o=$(DISK2_MOUNTINFO=$K/mi_none DISKIO_SYS=$gd/sys15-$n DISKIO_NOW=1002 DISKIO_STATE=$s "$d/disk-io.sh" | jq -r .text | strip); t15+="${#o} "
+done; [ "$t15" = "15 15 15 15 " ] && pass=$((pass+1)) || miss t15 "widths $t15"
+# t16: hover texts
+xp() { DISK2_MOUNTINFO=$K/$1 DISK2_FSTAB=$K/$2 DISK2_DF=$K/df_ok DISK2_DF_ROOT=$K/df_root DISKIO_SYS=$K/sys1 DISKIO_STATE=$gd/io16 "$d/explain.sh" $3; }
+o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Free space (GB = 10^9 bytes)\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"
+o=$(xp mi_none fstab_yes disk); [ "$(wc -l <<<"$o")" = 6 ] && grep -qx '/data2  not mounted' <<<"$o" && grep -qx 'Check: systemctl status data2.mount' <<<"$o" && pass=$((pass+1)) || miss t16-off "$o"
+o=$(xp mi_ro fstab_yes disk); grep -q '16% used, read-only$' <<<"$o" && grep -qx 'Check: journalctl -k -g ext4' <<<"$o" && pass=$((pass+1)) || miss t16-ro "$o"
+o=$(xp mi_none fstab_none disk); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -q data2 <<<"$o" && pass=$((pass+1)) || miss t16-d0 "$o"
+o=$(xp mi_ok fstab_yes io); [ "$o" = $'Disk read (R) and write (W) per second, both disks added up\n/  R 0.0kB  W 0.0kB\n/data2  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io "$o"
+o=$(xp mi_none fstab_none io); [ "$o" = $'Disk read (R) and write (W) per second\n/  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io0 "$o"
+o=$("$d/gen-compact.sh" -); grep -q 'disk2\.sh trouble"' <<<"$o" && ! grep -q 'disk-io\.sh' <<<"$o" && pass=$((pass+1)) || miss t17 "compact disk blocks"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

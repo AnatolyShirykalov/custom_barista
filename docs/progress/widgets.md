@@ -69,3 +69,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - config.toml: notify-send left click removed (no notification daemon; hover only); compact.toml regenerated. README updated.
 - reboot-needed.sh `list`: `collapse()` groups packages by family (name minus last -segment, base package joins its siblings) and equal version: `linux-firmware (14 pkgs) old→new`, `→` like the bar text; capped at LIST_MAX (default 8) lines with `+N more`. explain.sh drops `head -3` and the click line; test.sh explain line limit is 11 for reboot (legend 3 + list 8).
 - test.sh rb5 (collapse, 3 firmware in fixture) and rb7 (cap). pass=189 fail=0; live popup shows kernel, linux-firmware (14 pkgs), nvidia-open, pipewire. Deployed; both bars clean.
+
+## DISK2 (b) second SSD on the bar (2026-12-25)
+- done: option A with I/O over both disks, per docs/design/DISK2-second-ssd/spec.md: scripts/disk2.sh, scripts/disk-io.sh (replaces disk_iostats), config.toml, gen-compact rules, hover keys (disk/io read fresh), tests t1-t17 (scripts/testdata/disk2/, plus mi_nodisk and df_root). pass=324 fail=0; deployed, acceptance checks 1-5 ok (screenshots tmp/disk2/); needs bar-designer review. took ~10 min (box 20)
+- why: option switch stays in normal() of scripts/disk2.sh and the disk list in scripts/disk-io.sh. The 0.40.1 facts (hide_when_empty on json text, icon field, hidden blocks skipped before merge_with_next) checked in the source.
+- tried-failed: check 4's 2 GB write on / takes 0.5 s, so a single screenshot can miss it; took one every 0.6 s.
+- next: bar-designer review (DISK2 c).
