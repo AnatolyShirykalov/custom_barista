@@ -1,6 +1,6 @@
 # Working agreements
 
-User preferences for how work runs in this repo. Commands and agents cite them by slug. On a change keep the old rule as "Earlier rule (date)".
+User preferences for how work runs in this repo. Commands and agents cite them by slug. On a change keep the old rule as "Earlier rule (date)". Preferences and state live in the repo, not in Claude Code auto-memory, so they carry across machines.
 
 ## Specialist agents (`specialists`, workflow; 2026-11-17)
 *Work goes to project agents, never general-purpose.*
@@ -92,6 +92,21 @@ Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs fres
 *`docs/USER_TODO.html` always carries the "Always: update the bar for anatolii" section (sudo -iu anatolii, git pull, install.sh --no-restart, i3 restart in their session).*
 **Why:** user asked to "have it in the user_todo always".
 **How to apply:** never move it to Done; update it when install steps or anatolii-specific rules change.
+
+## Intake is not a start (`intake-not-start`, workflow; 2026-11-29, changed 2026-12-20)
+*The user's own ideas and requests start immediately as items; only a limit in their words ("later", "after X", "just note", "plan only") keeps one recorded but unstarted. Items from other roadmaps, analyses or agents only record until `/roadmap` or the user's go (an empty lane beats this).*
+**Why:** user 2026-12-20: "don't wait for my go when it's about my ideas" (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+**How to apply:** write the item, rank it first, start it in the same turn; a limited one: write, show 1-3 lines, stop. After `/wrapup` always only queue. Running agents keep going. [[challenge-ideas]]
+
+## The user's ideas are challenged before they are built (`challenge-ideas`, workflow; 2026-12-22)
+*An idea of the user about how something should work gets a design first; then two different strong agents, neither the designer, try to break it; only what survives is built.*
+**Why:** user 2026-12-22 (in sprecher): "my ideas are just ideas, challenge them before implementing, at least twice in differen smart agents" (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+**How to apply:** challengers are `researcher` and `bar-designer` instances other than the one that wrote the design, one of them from the idea alone; show the user the strongest objection. Bug reports, plain requests and small obvious wishes start as before. [[intake-not-start]]
+
+## A process change is swept everywhere (`rule-change-sweep`, workflow; 2026-12-20)
+*When the user changes how the agent works, the same turn updates every place that states that rule.*
+**Why:** so no file contradicts it (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+**How to apply:** run `~/.claude/bin/rule-sweep <old-rule words>`, fix every hit here, queue skill-template, pack and other-project changes as one item, name the files changed; done when no hit states the old rule.
 
 ## Setup upgrades (`setup-upgrades`, setup; 2026-12-25)
 *Template rules this project does not take; `/roadmap-init check` does not offer them again. User 2026-12-25: "upgrade apply all recommended".*
