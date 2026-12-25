@@ -162,7 +162,7 @@ list() {
   elif [ "$err" = net ]; then pstat="Pending: network down, last good $(fmt_age $((NOW - ts_ok))) ago"
   else usecache=1; fi
   {
-    echo "Running $r/$c:"
+    echo "Running $r/$c"
     if [ -n "$usecache" ] || [ "$err" = net ]; then jq -r --argjson now "$NOW" "$JQ_ROWS"'.running[]? | row' "$CACHE" 2>/dev/null
     else journal -n 1000 | awk '
         /Added job to processing list/ { j = ""; p = ""; for (i = 1; i <= NF; i++) { if ($i ~ /^job=/) j = substr($i, 5); if ($i ~ /^project_full_path=/) p = substr($i, 19) } if (j != "") { a[j] = p; o[++n] = j } }
@@ -170,12 +170,13 @@ list() {
         END { for (i = 1; i <= n; i++) if (o[i] in a) printf "  %-16.16s %s\n", a[o[i]], "job " o[i] }'
     fi
     if [ -n "$usecache" ]; then
-      echo "Pending $(jq '.pending | length' "$CACHE") (API, $(fmt_age $((NOW - ts_ok))) ago):"
+      echo "Pending $(jq '.pending | length' "$CACHE") (API, $(fmt_age $((NOW - ts_ok))) ago)"
       jq -r --argjson now "$NOW" "$JQ_ROWS"'.pending[]? | row' "$CACHE" 2>/dev/null
     else echo "$pstat"; fi
   } | awk -v max="$LIST_MAX" '
       { l[NR] = $0 }
-      END { if (NR <= max) { for (i = 1; i <= NR; i++) print l[i]; exit }
+      END { for (i = 1; i < NR; i++) if (l[i] !~ /^  / && l[i+1] ~ /^  /) l[i] = l[i] ":"  # colon only over job rows
+            if (NR <= max) { for (i = 1; i <= NR; i++) print l[i]; exit }
             # keep headers (no leading space); job rows fill the rest, "+N more" is the last line, total max
             for (i = 1; i <= NR; i++) if (l[i] !~ /^  /) h++
             allow = max - h - 1; if (allow < 0) allow = 0

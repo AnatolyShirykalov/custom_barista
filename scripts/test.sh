@@ -286,7 +286,8 @@ rqw=$(for v in "$o2" "$o3" "$o4" "$o5" "$o6" "$o7" "$o8" "$o9" "$o10" "$o11" "$o
 # rq19: list capped at LIST_MAX lines, last line "+N more" (headers count); rq19b statuses; rq19c script error -> RUN ERR json; rq19d open
 qcache 10 "" 12 600; o=$(rq list)
 [ "$(wc -l <<<"$o")" = 8 ] && tail -1 <<<"$o" | grep -qx '  +7 more' && grep -q '^Pending 12 (API, 10s ago):' <<<"$o" && grep -q '^  grp/proj  *main  *build  *[0-9]*[smh]$' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19: list $(wc -l <<<"$o") lines: $(tail -2 <<<"$o")"; fail=$((fail+1)); }
-o=$(TF=$rqd/none rq list); grep -q '^Pending: no token' <<<"$o" && grep -q '^Running 0/4:' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19b: no-token list"; fail=$((fail+1)); }
+o=$(TF=$rqd/none rq list); grep -q '^Pending: no token' <<<"$o" && grep -qx 'Running 0/4' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19b: no-token list"; fail=$((fail+1)); }
+qcache 10 "" 0 0; o=$(rq list); grep -qx 'Running 0/4' <<<"$o" && grep -qx 'Pending 0 (API, 10s ago)' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19f: idle headers: $o"; fail=$((fail+1)); }
 o=$(PF=$rqd/none rq list); grep -q '^Pending: no project list' <<<"$o" && ! grep -q 'no token' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19d: no-projects list"; fail=$((fail+1)); }
 o=$(JF=$Q/journal_b2 rq | jq -r .text); grep -q '^2/4' <<<"$o" && grep -q $'\x1b' "$Q/journal_b2" && pass=$((pass+1)) || { echo "FAIL rq19e: ANSI inside builds= field"; fail=$((fail+1)); }
 o=$(LM=20 JF=$Q/journal_jobs TF=$rqd/none rq list); grep -q 'grp/proj12 *job 12' <<<"$o" && ! grep -q 'job 1$' <<<"$o" && pass=$((pass+1)) || { echo "FAIL rq19c: journal running rows"; fail=$((fail+1)); }
@@ -303,12 +304,12 @@ dx() { DDC_STATE_DIR=$sd DDC_CMD=${DC:-$D/ddcutil} XRANDR_CMD=$D/xrandr FAKE_XRA
 ms() { printf '%s\n' bus=3 model=MSI read_ts=1000000 try_ts=1000000 read_err=0 "$@" >"$sd/${CN:-DP-0}.state"; }  # state fixture, later keys win
 dwait() { local i; for i in $(seq 100); do grep -q "${1:-setvcp}" "$sd/log" && break; sleep 0.1; done; sleep 0.1; for i in $(seq 100); do flock -n "$sd/${CN:-DP-0}.worker.lock" true && break; sleep 0.1; done; }
 sv() { grep "^$1=" "$sd/DP-0.state" | tail -1 | cut -d= -f2; }
-nd; ms bright=93 contrast=28; check d1 "$(dx DP-0 bright)" " $B 93 " Idle; check d1c "$(dx DP-0 contrast)" " $C 28 " Idle
-w=; for v in 0 5 93 100 ""; do nd; ms bright=$v; w+=$(len "$(dx DP-0 bright)"); done; [ "$w" = 66666 ] && pass=$((pass+1)) || { echo "FAIL d2: widths $w"; fail=$((fail+1)); }
-nd; ms bright=93 contrast=28 read_err=1; check d3 "$(dx DP-0 bright)" " $B 93 " Info
-nd; ms bright=93 contrast=28 read_ts=$((1000000-301)) try_ts=1000000; check d3b "$(dx DP-0 bright)" " $B 93 " Info
-nd; check d4 "$(dx DP-0 bright)" " $B -- " Info; dwait getvcp; grep -q getvcp "$sd/log" && pass=$((pass+1)) || { echo "FAIL d4: no background refresh"; fail=$((fail+1)); }
-nd; ms bright=60 contrast=28 werr_bright=1; check d5 "$(dx DP-0 bright)" " $B 60 " Critical; check d5c "$(dx DP-0 contrast)" " $C 28 " Idle
+nd; ms bright=93 contrast=28; check d1 "$(dx DP-0 bright)" " $B 93" Idle; check d1c "$(dx DP-0 contrast)" " $C 28" Idle
+w=; for v in 0 5 93 100 ""; do nd; ms bright=$v; w+=$(len "$(dx DP-0 bright)"); done; [ "$w" = 55555 ] && pass=$((pass+1)) || { echo "FAIL d2: widths $w"; fail=$((fail+1)); }
+nd; ms bright=93 contrast=28 read_err=1; check d3 "$(dx DP-0 bright)" " $B 93" Info
+nd; ms bright=93 contrast=28 read_ts=$((1000000-301)) try_ts=1000000; check d3b "$(dx DP-0 bright)" " $B 93" Info
+nd; check d4 "$(dx DP-0 bright)" " $B --" Info; dwait getvcp; grep -q getvcp "$sd/log" && pass=$((pass+1)) || { echo "FAIL d4: no background refresh"; fail=$((fail+1)); }
+nd; ms bright=60 contrast=28 werr_bright=1; check d5 "$(dx DP-0 bright)" " $B 60" Critical; check d5c "$(dx DP-0 contrast)" " $C 28" Idle
 nd; DC=/nonexistent DDC_FG=1 dx DP-0 refresh; [ "$(sv hidden)" = no-ddcutil ] && [ "$(DC=/nonexistent dx DP-0 bright)" = '{"text":""}' ] && pass=$((pass+1)) || { echo "FAIL d6: no ddcutil"; fail=$((fail+1)); }
 nd; FXR=$D/xrandr_nodp2.txt DDC_FG=1 dx DP-2 refresh; [ "$(grep '^hidden=' "$sd/DP-2.state")" = hidden=disconnected ] && [ "$(FXR=$D/xrandr_nodp2.txt dx DP-2 bright)" = '{"text":""}' ] && pass=$((pass+1)) || { echo "FAIL d7: disconnected"; fail=$((fail+1)); }
 nd; ms bright=93; dx DP-0 bright up; dwait; a=$(sv bright); dx DP-0 bright up; dwait; [ "$a $(sv bright)" = "98 100" ] || { echo "FAIL d8: up $a $(sv bright)"; fail=$((fail+1)); }
@@ -331,7 +332,7 @@ nd; ms bright=93 contrast=28 seq=7; dx DP-0 bright up; dwait; lg=$sd/DP-0.log; [
 nd; ms bright=93 contrast=28 read_ts=1 try_ts=1; FAKE_BRIGHT=80 DDC_FG=1 dx DP-0 refresh; lg=$sd/DP-0.log; grep -q ' DP-0 external bright expected=93 read=80$' "$lg" && ! grep -q external.*contrast "$lg" && pass=$((pass+1)) || { echo "FAIL d21b: external log"; fail=$((fail+1)); }
 nd; ms bright=93 contrast=28 read_ts=1 try_ts=1; DDC_FG=1 dx DP-0 refresh; [ ! -e "$sd/DP-0.log" ] && pass=$((pass+1)) || { echo "FAIL d21c: log on equal read"; fail=$((fail+1)); }
 nd; seq 1 250 >"$sd/DP-0.log"; ms bright=93 contrast=28 read_ts=1 try_ts=1; FAKE_BRIGHT=80 DDC_FG=1 dx DP-0 refresh; [ "$(wc -l <"$sd/DP-0.log")" = 200 ] && [ "$(stat -c %a "$sd/DP-0.log")" = 600 ] && tail -1 "$sd/DP-0.log" | grep -q external && pass=$((pass+1)) || { echo "FAIL d21d: log cap"; fail=$((fail+1)); }
-nd; ms bright=93 contrast=28; FAKE_SET_FAIL=1 dx DP-0 bright down; dwait; o=$(dx DP-0 bright); check d16 "$o" " $B 88 " Critical; DDC_FG=1 FAKE_BRIGHT=88 dx DP-0 refresh; check d16b "$(dx DP-0 bright)" " $B 88 " Idle
+nd; ms bright=93 contrast=28; FAKE_SET_FAIL=1 dx DP-0 bright down; dwait; o=$(dx DP-0 bright); check d16 "$o" " $B 88" Critical; DDC_FG=1 FAKE_BRIGHT=88 dx DP-0 refresh; check d16b "$(dx DP-0 bright)" " $B 88" Idle
 nd; cn=$(grep -c 'monitor-ddc.sh DP-0' "$d/../config.toml"); [ "$cn" -gt 0 ] && [ "$(grep -c 'monitor-ddc.sh DP-2' "$d/../compact.toml")" = "$cn" ] && ! grep -q 'monitor-ddc.sh DP-0' "$d/../compact.toml" && ! grep -q 'monitor-ddc.sh DP-2' "$d/../config.toml" && pass=$((pass+1)) || { echo "FAIL d17: connector mapping"; fail=$((fail+1)); }
 python3 - "$d/.." <<'PY' && pass=$((pass+1)) || { echo "FAIL d18: explain keys"; fail=$((fail+1)); }
 import sys; sys.path.insert(0, sys.argv[1] + "/scripts/hover"); import layout

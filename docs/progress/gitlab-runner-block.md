@@ -99,3 +99,9 @@ Doc fix: spec "Runner setup" section marked historical / do not apply. Tests 257
 - `$XDG_RUNTIME_DIR/custom_barista` is now chmod 700 (existing 755 dir fixed too, only if ours) in monitor-ddc.sh, hover-run.sh, hover/rundir.py; /tmp fallback was already 700. test.sh g2d rows: ddc, hover-run, rundir.py each leave a pre-made 755 parent at 700.
 - install.sh M1 warning split into three, each shown only when true: ddcutil missing, user not in group i2c (`id -nG`), i2c-dev not loaded (no /dev/i2c-0 and no /sys/module/i2c_dev).
 - Deployed; live dir is 700; `id -nG` in this session lists i2c, so no M1 warning printed here.
+
+## LOOK1 idle hover headers (2026-12-25)
+- done: `list()` headers get ":" only when job rows follow (added in the final awk); tests rq19b updated, rq19f added. took ~6 min (box 10).
+- why: idle hover ended in headers with nothing under them.
+- tried-failed: none.
+- next: none.

@@ -48,3 +48,9 @@
 
 ## H14b (2026-12-11)
 - detect() returns 1 on lock timeout (DDC_DETECT_WAIT, default 20 s)/ddcutil failure/empty; resolve() returns 1 then, refresh_run skips store_resolve (old bus, hidden, resolve_ts kept, retry next render). detect.out header = `epoch[ key]`, key = connected $DRM_DIR/card*-*/status names; mismatch = miss. Tests d20f, d20g; spec step 3 updated.
+
+## LOOK1 spacing (2026-12-25)
+- done: dropped the trailing space in the monitor-ddc.sh text; test rows expect it (d2 widths 55555). Live gaps before -> after (px, both bars): before brightness 26 -> 26, brightness -> contrast 37 -> 25, contrast -> volume 31 -> 19. took ~6 min (box 10).
+- why: the custom block's default format already pads each side; the number stays %3d, so width is fixed.
+- tried-failed: none.
+- next: none.

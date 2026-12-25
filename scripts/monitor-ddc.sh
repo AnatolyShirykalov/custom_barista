@@ -51,7 +51,7 @@ render() { # $1 = bright|contrast
   else n=' --'; st=Info; fi
   [ "${S[werr_$code]:-0}" = 1 ] && st=Critical
   dim=$(sed -n 's/^info_fg *= *"\(#[0-9a-fA-F]*\)".*/\1/p' "$cfg" 2>/dev/null | head -1)  # theme dim-icon, as claude-usage.sh
-  printf '{"text":" <span foreground='"'%s'"'>%s</span>%s ","state":"%s"}\n' "${dim:-#777777}" "$icon" "$n" "$st"
+  printf '{"text":" <span foreground='"'%s'"'>%s</span>%s","state":"%s"}\n' "${dim:-#777777}" "$icon" "$n" "$st"
   need_refresh "$tn"
 }
 need_refresh() { # background refresh when the bus is unresolved (every 300 s) or the read is older than 60 s (throttled to 30 s)
