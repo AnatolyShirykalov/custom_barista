@@ -26,14 +26,14 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-EXIT widget-builder → `scripts/hover-tee.py`, `scripts/test.sh` lines 111-135; DISK2 size guard widget-builder → `scripts/test.sh` disk rows, `install.sh`; Code review code-reviewer → read-only; SETUP-73 agent-curator (started 14:10) → `.claude/`, `CLAUDE.md`, `docs/working-agreements.md`, `docs/BACKLOG.md` head, `docs/USER_TODO.html`, this file's rules and recurring table; Dependency updates dep-updater → `config.toml` only if a key broke.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-EXIT widget-builder → `scripts/hover-tee.py`, `scripts/test.sh` lines 111-135; Code review code-reviewer → read-only; SETUP-73 agent-curator (started 14:10) → `.claude/`, `CLAUDE.md`, `docs/working-agreements.md`, `docs/BACKLOG.md` head, `docs/USER_TODO.html`, this file's rules and recurring table; Dependency updates dep-updater → `config.toml` only if a key broke.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
 Queue: 6/13 (short: the backlog is empty; new wishes from the user go first)
 
 1. [ ] HOVER-EXIT [msg 20261227-073129-claude_setup-373d]: `scripts/hover-tee.py` aborts at exit when the bar holds stdin open after the status command ended, and the exit code is lost. Done when: a test row with stdin held open gets the child's exit code and no crash, tests green, deployed → widget-builder.
-2. [ ] DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
+2. [x] (495b330; agent review pending, one brief with HOVER-EXIT and d4e80c6) DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
 3. [ ] Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
 4. [x] (d4e80c6) Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
 5. [ ] Dependency updates check (recurring, last 2026-12-11) → dep-updater.
