@@ -87,8 +87,8 @@ printf '99, 16303\n' > "$cj"; o=$("$d/gpu.sh" "$cj"); printf '9, 5\n' > "$cj"; o
 "$d/gen-compact.sh" - | cmp -s - "$d/../compact.toml" && pass=$((pass+1)) || { echo "FAIL compact: out of sync, run scripts/gen-compact.sh"; fail=$((fail+1)); }
 grep -qE 'disk_space|disk-io\.sh|claude-usage\.sh|\$ip' "$d/../compact.toml" && { echo "FAIL compact: dropped block left"; fail=$((fail+1)); } || pass=$((pass+1))
 [ "$(grep -cE 'disk_space|disk-io\.sh|claude-usage\.sh"|\$ip ' "$d/../config.toml")" == 4 ] && pass=$((pass+1)) || { echo "FAIL compact: config.toml patterns changed, update gen-compact.sh"; fail=$((fail+1)); }
-# D5-R groups: 10 merge flags on DP-0 (6 separators + 2 ddc blocks + disk2 + 1), 7 on DP-2; memory must not glue onto gpu on DP-2
-[ "$(grep -c '^merge_with_next = true$' "$d/../config.toml")" == 10 ] && [ "$(grep -c '^merge_with_next = true$' "$d/../compact.toml")" == 7 ] && pass=$((pass+1)) || { echo "FAIL groups: merge_with_next count"; fail=$((fail+1)); }
+# D5-R groups: 11 merge flags on DP-0 (6 separators + 2 ddc blocks + disk2 + sound + 1), 8 on DP-2; memory must not glue onto gpu on DP-2
+[ "$(grep -c '^merge_with_next = true$' "$d/../config.toml")" == 11 ] && [ "$(grep -c '^merge_with_next = true$' "$d/../compact.toml")" == 8 ] && pass=$((pass+1)) || { echo "FAIL groups: merge_with_next count"; fail=$((fail+1)); }
 awk '/^\[\[block\]\]$/ { b = "" } /^block = / { b = $0 } /^merge_with_next/ && b ~ /memory/ { f = 1 } END { exit f }' "$d/../compact.toml" && pass=$((pass+1)) || { echo "FAIL compact: memory still merged"; fail=$((fail+1)); }
 # bars.conf generator: per state valid blocks (i3 -C when available); the tray never moves (bar-main, DP-0)
 printf 'CONFDIR=/x/conf\n' >"$gd/bars.env"
@@ -146,11 +146,11 @@ grep -q "hover-tee.py --output DP-0 -- i3status-rs /x/conf/config.toml" "$gd/h15
   && pass=$((pass+1)) || { echo "FAIL h15: barsconf wrapping"; fail=$((fail+1)); }
 # explain.sh: every key in hover/keys.toml has a text of at most 6 lines (reboot, runner 11: legend + list); every config block has a key
 for n in $(grep '^key = ' "$d/hover/keys.toml" | cut -d'"' -f2); do
-  o=$(EXPLAIN_DRY=1 "$d/explain.sh" $n 2>&1); [ -n "$o" ] && [ "$(wc -l <<<"$o")" -le $([ $n = reboot ] || [ $n = runner ] && echo 11 || echo 6) ] && pass=$((pass+1)) || { echo "FAIL explain $n"; fail=$((fail+1)); }
+  o=$(CHIP_CARD_DIR=$gd/nocard EXPLAIN_DRY=1 "$d/explain.sh" $n 2>&1); [ -n "$o" ] && [ "$(wc -l <<<"$o")" -le $([ $n = reboot ] || [ $n = runner ] && echo 11 || echo 6) ] && pass=$((pass+1)) || { echo "FAIL explain $n"; fail=$((fail+1)); }
 done
 ! grep -q 'explain\.sh' "$d/../config.toml" && pass=$((pass+1)) || { echo "FAIL explain: middle-click popup back in config.toml"; fail=$((fail+1)); }
 # hover core (T1b): rows h5-h14 in test_hover.py add their counts to ours
-ho=$(python3 "$d/hover/test_hover.py" 2>&1); grep '^FAIL' <<<"$ho"
+ho=$(CHIP_CARD_DIR=$gd/nocard python3 "$d/hover/test_hover.py" 2>&1); grep '^FAIL' <<<"$ho"
 hp=$(grep -o '^pass=[0-9]*' <<<"$ho" | cut -d= -f2); hf=$(grep -o 'fail=[0-9]*$' <<<"$ho" | cut -d= -f2)
 [ -n "$hp" ] && { pass=$((pass+hp)); fail=$((fail+hf)); } || { echo "FAIL h5-h14: test_hover.py did not run"; fail=$((fail+1)); }
 # h16: hover daemon selftest (imports, key maps of both configs) without a display
@@ -512,4 +512,47 @@ o=$(xp mi_ok fstab_yes io); [ "$o" = $'Disk read (R) and write (W) per second, b
 o=$(xp mi_none fstab_none io); [ "$o" = $'Disk read (R) and write (W) per second\n/  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io0 "$o"
 o=$(DISK2_MOUNTINFO=$K/mi_ok DISKIO_SYS=$K/sys1 DISKIO_STATE=/var/tmp "$d/explain.sh" io); [ "$o" = $'Disk read (R) and write (W) per second\nIO ERR' ] && pass=$((pass+1)) || miss t16-ioerr "$o"
 o=$("$d/gen-compact.sh" -); grep -q 'disk2\.sh trouble"' <<<"$o" && ! grep -q 'disk-io\.sh' <<<"$o" && pass=$((pass+1)) || miss t17 "compact disk blocks"
+# CHIP-VOL (c1-c17): fake amixer in testdata/chip; CHIP_AMIXER, CHIP_CARD_DIR and CHIP_SIGNAL=0 always set (never the real mixer)
+cv=$gd/cv; mkdir -p $cv/card
+chip() { CHIP_AMIXER=${CHIP_AMIXER:-$t/chip/amixer} CHIP_CARD_DIR=${CHIP_CARD_DIR:-$cv/card} CHIP_STATE_DIR=$cv/state CHIP_SIGNAL=0 CHIP_FAKE=$cv "$d/chip-vol.sh" "$@"; }
+cv_set() { echo "$1" >$cv/level; echo "${2:-on}" >$cv/switch; rm -rf $cv/state; : >$cv/log; }
+cv_is() { [ "$(cat $cv/level) $(cat $cv/switch)" = "$2" ] && pass=$((pass+1)) || miss "$1" "$(cat $cv/level) $(cat $cv/switch), want $2"; }
+amp=$'\U000F0030'; lens=
+cv_row() { local o; o=$(chip); check $1 "$o" "$amp $2" $3; lens+="$(len "$o") "; }   # c6 collects the widths
+cv_set 75; cv_row c1 " -9" Info
+for r in 74:-10 "76: -8" 7:-60 0:-65 "87:  0"; do cv_set ${r%%:*}; cv_row c2 "${r#*:}" Warning; done
+cv_set 75 off; cv_row c3 MUT Warning
+for m in fail rubbish sleep; do cv_set 75; t0=$(date +%s); CHIP_MODE=$m cv_row c4-$m ERR Critical
+  [ $(($(date +%s)-t0)) -le 3 ] && pass=$((pass+1)) || miss c4-$m slow; done
+CHIP_AMIXER=/nonexistent cv_row c4-missing ERR Critical
+CHIP_AMIXER=/nonexistent chip >/dev/null && pass=$((pass+1)) || miss c4 "exit code"
+cv_set 75; [ "$(CHIP_CARD_DIR=$cv/nocard chip)" = '{"text":""}' ] && [ ! -s $cv/log ] && pass=$((pass+1)) || miss c5-card "$(cat $cv/log)"
+[ "$(CHIP_MODE=noctl chip)" = '{"text":""}' ] && pass=$((pass+1)) || miss c5-ctl "$(CHIP_MODE=noctl chip)"
+[ "$(CHIP_RANGE=64 chip)" = '{"text":""}' ] && pass=$((pass+1)) || miss c5-range "$(CHIP_RANGE=64 chip)"
+[ "$(tr ' ' '\n' <<<"$lens" | grep . | sort -u | wc -l)" = 1 ] && pass=$((pass+1)) || miss c6 "widths $lens"
+for r in 75:71 77:75 2:0 0:0; do cv_set ${r%:*}; chip down; cv_is c7 "${r#*:} on"; done
+! grep -q cset $cv/log && pass=$((pass+1)) || miss c7 "cset at 0"
+for r in 71:75 73:75 7:11; do cv_set ${r%:*}; chip up; cv_is c8 "${r#*:} on"; done
+ups() { local i; for i in $(seq 0 $(($1-1))); do CHIP_NOW_MS=$((1000000+i*$2)) chip up; done; }
+cv_set 63; ups 10 50; cv_is c9 "75 on"
+cv_set 75; mkdir -p $cv/state; echo 1 >$cv/state/chip-vol.lock; ups 10 50; cv_is c10 "79 on"
+cv_set 75; for i in 0 1 2 3 4; do CHIP_NOW_MS=$((1000000+i*1000)) chip up; cat $cv/level; done >$cv/seq
+[ "$(tr '\n' ' ' <$cv/seq)" = "79 83 87 87 87 " ] && pass=$((pass+1)) || miss c11 "$(tr '\n' ' ' <$cv/seq)"
+cv_set 75; for i in 1 2 3 4 5; do chip down & done; wait; cv_is c12 "55 on"
+cv_set 7 off; chip normal; cv_is c13 "75 on"
+grep cset $cv/log | head -1 | grep -q Volume && grep cset $cv/log | tail -1 | grep -q Switch && pass=$((pass+1)) || miss c13 "order $(cat $cv/log)"
+cv_set 7 off; CHIP_MODE=nowrite chip normal; ! grep -q 'Playback Switch' $cv/log && pass=$((pass+1)) || miss c13 "switched on after a failed level write"
+cv_set 75; for a in up down normal; do
+  for m in fail rubbish sleep noctl; do CHIP_MODE=$m chip $a; done
+  CHIP_AMIXER=/nonexistent chip $a; CHIP_CARD_DIR=$cv/nocard chip $a; CHIP_RANGE=64 chip $a; done
+! grep -q cset $cv/log && pass=$((pass+1)) || miss c14 "$(grep cset $cv/log | head -3)"
+cv_set 75 off; chip down; cv_is c15 "71 off"; check c15 "$(chip)" "$amp MUT" Warning
+for f in config.toml compact.toml; do
+  [ "$(grep -c '^command = .*chip-vol\.sh"$' "$d/../$f")" = 1 ] && [ "$(grep -c '^signal = 8$' "$d/../$f")" = 1 ] &&
+    awk '/^\[\[block\]\]$/ { prev = cur; cur = "" } /^block = |^command = / { cur = cur $0 } /chip-vol\.sh"$/ && /^command/ { s = prev ~ /"sound"/; in_c = 1; next } /^\[\[block\]\]$/ { in_c = 0 } in_c && /^hide_when_empty/ { h = 1 } END { exit !(s && !h) }' "$d/../$f" &&
+    pass=$((pass+1)) || miss c16 "$f"
+done
+cv_set 75; o=$(CHIP_AMIXER=$t/chip/amixer CHIP_CARD_DIR=$cv/card CHIP_FAKE=$cv "$d/explain.sh" chipvol)
+[ "$(wc -l <<<"$o")" = 5 ] && grep -q '75 of 87' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
+[ "$(DISPLAY="" python3 "$d/hover-daemon.py" --selftest 2>&1 | grep -c '[0-9]:chipvol')" = 2 ] && grep -q 'key in (.*"chipvol")' "$d/hover-daemon.py" && pass=$((pass+1)) || miss c17 "key lookup / re-read"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

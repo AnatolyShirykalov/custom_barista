@@ -1,0 +1,26 @@
+#!/bin/sh
+# Fake amixer for chip-vol.sh: level and switch are files in $CHIP_FAKE, every call is appended to $CHIP_FAKE/log.
+# CHIP_MODE: fail|rubbish|sleep|noctl|nowrite (level write fails); CHIP_RANGE: upper limit.
+d=$CHIP_FAKE
+echo "$*" >>"$d/log"
+case ${CHIP_MODE:-} in
+  fail) exit 1 ;;
+  rubbish) echo 'something else'; exit 0 ;;
+  sleep) exec sleep 5 ;;
+  noctl) echo "amixer: Unable to find simple control 'Master',0" >&2; exit 1 ;;
+esac
+for a; do last=$a; done
+case "$*" in
+  *'sget Master'*)
+    cat <<OUT
+Simple mixer control 'Master',0
+  Capabilities: pvolume pvolume-joined pswitch pswitch-joined
+  Playback channels: Mono
+  Limits: Playback 0 - ${CHIP_RANGE:-87}
+  Mono: Playback $(cat "$d/level") [86%] [-9.00dB] [$(cat "$d/switch")]
+OUT
+    ;;
+  *'Playback Volume'*) [ "${CHIP_MODE:-}" = nowrite ] && exit 1; echo "$last" >"$d/level" ;;
+  *'Playback Switch'*) echo "$last" >"$d/switch" ;;
+  *) exit 1 ;;
+esac

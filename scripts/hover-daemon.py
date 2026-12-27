@@ -347,7 +347,7 @@ class Daemon:
         mt = os.stat(EXPLAIN).st_mtime
         if mt != self.texts_mt:
             self.texts, self.texts_mt = {}, mt
-        if key not in self.texts or key.startswith("ddc-") or key in ("disk", "io", "runner", "reboot"):  # live values (state files, df; ~40 ms)
+        if key not in self.texts or key.startswith("ddc-") or key in ("disk", "io", "runner", "reboot", "chipvol"):  # live values (state files, df; ~40 ms)
             try:
                 r = subprocess.run([EXPLAIN, key], capture_output=True, text=True, timeout=2, env={**os.environ, "EXPLAIN_DRY": "1"})
             except subprocess.TimeoutExpired:   # no popup this time, not cached: the next hover asks again

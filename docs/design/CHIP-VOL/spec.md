@@ -74,7 +74,7 @@ update = true
 ```
 Sound chip level (ALC1220 Master), dB below full. Not the normal volume.
 Now -9 dB (75 of 87), on. Normal: -9 dB, grey; anything else is yellow.
-Works on line out and headphones, not on USB or HDMI sound.
+Not for USB or HDMI sound.
 Scroll: 3 dB per notch; a fast scroll up stops near normal.
 Left click: back to -9 dB and unmuted. Quiet before? Lower the normal volume first.
 ```

@@ -68,3 +68,7 @@ key = "sound"
 [[key]]
 block = "time"
 key = "time"
+[[key]]
+block = "custom"
+command = "chip-vol.sh"
+key = "chipvol"

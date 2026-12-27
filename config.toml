@@ -207,9 +207,29 @@ block = "sound"
 driver = "pulseaudio"   # follows the default sink; alsa driver spawned `alsactl monitor`, holding the HDA card open
 format = " $icon {$volume.eng(w:3)|MUT} "
 max_vol = 100
+merge_with_next = true
 [[block.click]]
 button = "left"
 cmd = "pavucontrol"
+
+[[block]]
+block = "custom"
+command = "~/projects/custom_barista/scripts/chip-vol.sh"
+json = true
+interval = 5
+signal = 8
+[[block.click]]
+button = "up"
+cmd = "~/projects/custom_barista/scripts/chip-vol.sh up"
+update = true
+[[block.click]]
+button = "down"
+cmd = "~/projects/custom_barista/scripts/chip-vol.sh down"
+update = true
+[[block.click]]
+button = "left"
+cmd = "~/projects/custom_barista/scripts/chip-vol.sh normal"
+update = true
 
 [[block]]
 block = "time"
