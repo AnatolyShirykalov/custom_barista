@@ -105,7 +105,7 @@ The fake keeps level and switch in files, logs its arguments, answers `sget Mast
 | c14 | up, down, normal in the c4 and c5 cases | no `cset` in the log |
 | c15 | off, down from 75 | level 71, still off, `MUT` |
 | c16 | both config files | one `command` with `chip-vol.sh` each, directly after `sound`; no `hide_when_empty` in it; signal 8 used by no other block |
-| c17 | `explain.sh chipvol`; hover key lookup | 6 lines with `Now 86 of 100 (-9 dB)` and `once a second`; both files map to `chipvol`; the text is read again on every popup |
+| c17 | `explain.sh chipvol`; hover key lookup | 6 lines with `Now 86 of 100 (-9 dB)` and `once a second`, the last `If the level is low, turn the normal volume down before raising it.`; both files map to `chipvol`; the text is read again on every popup |
 | c18-c19 | `normal` from 7, 58, 70, 87; 5 clicks 200 ms and 1000 ms apart from 7 | 23, 74, 75, 75; 23 and 75 |
 | c20-c21 | from 75, 30 ups 50 ms apart; 2 ups 999 ms apart | 79; 79 |
 | c22-c23 | time not readable or not storable; time 600 ms old and a read taking 600 ms | no notch above 75, no raising click |
