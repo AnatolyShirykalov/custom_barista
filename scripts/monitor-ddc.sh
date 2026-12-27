@@ -22,7 +22,7 @@ umask 077; mkdir -p "$dir" 2>/dev/null
 [ -O "$dir" ] || { echo '{"text":"DDC ERR","state":"Critical"}'; exit 0; }
 sf=$dir/$conn.state lock=$dir/$conn.lock wlock=$dir/$conn.worker.lock
 now() { if [ -n "${DDC_NOW:-}" ]; then echo "$DDC_NOW"; else printf '%(%s)T' -1; fi; }
-KEYS=(bright contrast seq read_ts try_ts read_err werr_bright werr_contrast abright acontrast bus model drm hidden resolve_ts)
+KEYS=(bright contrast seq read_ts try_ts read_err werr_bright werr_contrast abright acontrast bus model drm hidden resolve_ts detect_fails)
 declare -A S
 load() { S=(); local k v; [ -r "$sf" ] || return 0
   while IFS='=' read -r k v; do [[ $k =~ ^[a-z_]+$ ]] && S[$k]=$v; done <"$sf"; }
@@ -54,9 +54,12 @@ render() { # $1 = bright|contrast
   printf '{"text":" <span foreground='"'%s'"'>%s</span>%s","state":"%s"}\n' "${dim:-#777777}" "$icon" "$n" "$st"
   need_refresh "$tn"
 }
-need_refresh() { # background refresh when the bus is unresolved (every 300 s) or the read is older than 60 s (throttled to 30 s)
-  local tn=$1 r=${S[read_ts]:-} t=${S[try_ts]:-} rs=${S[resolve_ts]:-}
-  if [[ $t =~ ^[0-9]+$ ]] && [ $((tn - t)) -lt 30 ]; then return; fi
+# background refresh when the bus is unresolved (every 300 s; a failed detect is retried after 30 s, from the third
+# failure in a row after 300 s) or the read is older than 60 s (throttled to 30 s)
+need_refresh() {
+  local tn=$1 r=${S[read_ts]:-} t=${S[try_ts]:-} rs=${S[resolve_ts]:-} gap=30
+  [ -z "${S[bus]:-}" ] && [ "${S[detect_fails]:-0}" -ge 3 ] && gap=300
+  if [[ $t =~ ^[0-9]+$ ]] && [ $((tn - t)) -lt $gap ]; then return; fi
   if [ -z "${S[bus]:-}" ]; then
     [[ $rs =~ ^[0-9]+$ ]] && [ $((tn - rs)) -le 300 ] && return
   else
@@ -158,8 +161,9 @@ resolve() { # probes xrandr/ddcutil (slow, no lock); rc 1 = detect failed, nothi
 }
 store_resolve() { # under `locked`; a new bus drops pending values meant for the old monitor
   [ "${S[bus]:-}" != "$R_bus" ] && setk abright "" acontrast "" werr_bright 0 werr_contrast 0
-  setk resolve_ts "$(now)" hidden "$R_hidden" bus "$R_bus" model "$R_model" drm "$R_drm"
+  setk detect_fails 0 resolve_ts "$(now)" hidden "$R_hidden" bus "$R_bus" model "$R_model" drm "$R_drm"
 }
+detect_failed() { S[detect_fails]=$(( ${S[detect_fails]:-0} + 1 )); }  # under `locked`
 read_ok() { # $1 bright $2 contrast $3 seq0; under `locked`; a code with a change still pending (worker not failed) keeps the wanted value
   local c i=1 v
   S[read_ts]=$(now); S[read_err]=0
@@ -174,7 +178,10 @@ read_ok() { # $1 bright $2 contrast $3 seq0; under `locked`; a code with a chang
 clear_bus() { setk bus "" resolve_ts "$(now)" abright "" acontrast "" werr_bright 0 werr_contrast 0; }  # standby: wait 300 s before detecting again
 refresh_run() {
   load
-  if [ -z "${S[bus]:-}" ]; then resolve && locked store_resolve; load; fi
+  if [ -z "${S[bus]:-}" ]; then
+    if resolve; then locked store_resolve; else locked detect_failed; fi
+    load
+  fi
   [ -n "${S[bus]:-}" ] || { signal; return; }
   exec 8>"$wlock"; flock -n 8 || return 0
   local seq0=${S[seq]:-0} out b='' c='' rc

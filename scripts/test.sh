@@ -397,6 +397,13 @@ for c in ddc hoverrun hoverpy; do
   [ "$(stat -c %a "$xr/custom_barista")" = 700 ] && pass=$((pass+1)) || { echo "FAIL g2d-$c: parent mode $(stat -c %a "$xr/custom_barista")"; fail=$((fail+1)); }
   rm -rf "$xr"
 done
+# d22: a detect that keeps failing: two quick retries, then every 300 s; a success resets the count
+nd; for _ in 1 2 3; do FAKE_DETECT_FAIL=1 DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1; done; n=$(sv detect_fails); DDC_FG=1 dx DP-0 refresh >/dev/null 2>&1
+[ "$n,$(sv detect_fails)" = 3,0 ] && pass=$((pass+1)) || { echo "FAIL d22: detect failure count $n,$(sv detect_fails)"; fail=$((fail+1)); }
+for r in 2:30:1000000 3:299:999701 3:300:1000000; do IFS=: read -r n age want <<<"$r"
+  nd; ms bus= detect_fails=$n try_ts=$((1000000-age)); dx DP-0 bright >/dev/null
+  [ "$(sv try_ts)" = "$want" ] && pass=$((pass+1)) || { echo "FAIL d22b: $n failures, ${age}s: try_ts $(sv try_ts)"; fail=$((fail+1)); }
+done
 # disk2.sh / disk-io.sh (t1-t17): fixtures in testdata/disk2, no real disk
 K=$t/disk2; miss() { echo "FAIL $1: $2"; fail=$((fail+1)); }
 d2() { DISK2_MOUNTINFO=$K/${1} DISK2_FSTAB=$K/${2} DISK2_DF=$K/${3} DISK2_DF_ROOT=$K/df_root "$d/disk2.sh" "${@:4}"; }
@@ -437,11 +444,29 @@ s=$gd/io13c; io mi_ok sys1 1000 $s >/dev/null; check t13c "$(io mi_ok sys2 1031 
 s=$gd/io14; io mi_none sys1 1000 $s >/dev/null; o=$(io mi_none sys2 1002 $s 2>"$gd/t14"); check t14 "$o" "R 512MB W 0.0kB" Idle
 [ ! -s "$gd/t14" ] && pass=$((pass+1)) || miss t14 stderr
 check t14b "$(io mi_nodisk sys1 1000 $gd/io14b)" "IO ERR" Critical
+# t14c/d: a state that cannot be written, or a writable directory of another user (/var/tmp is root's)
+: >$gd/iofile; check t14c "$(io mi_ok sys1 1000 $gd/iofile)" "IO ERR" Critical
+check t14d "$(io mi_ok sys1 1000 /var/tmp)" "IO ERR" Critical
+# t20: btrfs has an anonymous device number, the counters are those of the mount source
+mkdir -p $gd/sysb/class/block/fakebtrfs; echo "0 0 1000 0 0 0 1000" >$gd/sysb/class/block/fakebtrfs/stat
+echo "33 2 0:35 /@ / rw - btrfs /dev/fakebtrfs rw" >$gd/mi_btrfs
+check t20 "$(DISK2_MOUNTINFO=$gd/mi_btrfs DISKIO_SYS=$gd/sysb DISKIO_NOW=1000 DISKIO_STATE=$gd/io20 "$d/disk-io.sh")" "R 0.0kB W 0.0kB" Idle
 t15=; for n in 0 36000 999600 512000000; do
   s=$gd/io15-$n; mkdir -p $s; printf '1000\n/ 253:0 1000 1000 0 0\n' >$s/disk-io
   mkdir -p $gd/sys15-$n/dev/block/253:0; echo "0 0 $((1000 + n*2/512)) 0 0 0 1000" >$gd/sys15-$n/dev/block/253:0/stat
   o=$(DISK2_MOUNTINFO=$K/mi_none DISKIO_SYS=$gd/sys15-$n DISKIO_NOW=1002 DISKIO_STATE=$s "$d/disk-io.sh" | jq -r .text | strip); t15+="${#o} "
 done; [ "$t15" = "15 15 15 15 " ] && pass=$((pass+1)) || miss t15 "widths $t15"
+# t21: both mounts on one device count once
+sed 's/253:1/253:0/' $K/mi_ok >$gd/mi_same; mkdir -p $gd/io21; printf '1000\n/ 253:0 1000 1000 0 0\n/data2 253:0 1000 1000 0 0\n' >$gd/io21/disk-io
+check t21 "$(DISK2_MOUNTINFO=$gd/mi_same DISKIO_SYS=$gd/sys15-512000000 DISKIO_NOW=1002 DISKIO_STATE=$gd/io21 "$d/disk-io.sh")" "R 512MB W 0.0kB" Idle
+# t22: a df that ignores TERM: ERR after 2 s, and no second df while it is left (own mount path: the live bar's df does not count)
+mkdir -p $gd/stuck; printf '#!/bin/sh\ntrap "" TERM\necho run >>"$0.log"\nsleep 4\n' >$gd/stuck/df; chmod +x $gd/stuck/df
+sed "s| /data2 | $gd/data2 |" $K/mi_ok >$gd/mi_stuck
+st() { PATH=$gd/stuck:$PATH DISK2_STUCK=1 DISK2_PATH=$gd/data2 DISK2_MOUNTINFO=$gd/mi_stuck "$d/disk2.sh"; }
+t0=$(date +%s%N); o=$(st); ms=$((($(date +%s%N)-t0)/1000000)); check t22 "$o" "data2 ERR" Critical
+(( ms > 1800 && ms < 2600 )) && pass=$((pass+1)) || miss t22 "${ms}ms"
+check t22b "$(st)" "data2 ERR" Critical
+[ "$(wc -l <$gd/stuck/df.log)" = 1 ] && pass=$((pass+1)) || miss t22b "a second df started"
 # t16: hover texts
 xp() { DISK2_MOUNTINFO=$K/$1 DISK2_FSTAB=$K/$2 DISK2_DF=$K/df_ok DISK2_DF_ROOT=$K/df_root DISKIO_SYS=$K/sys1 DISKIO_STATE=$gd/io16 "$d/explain.sh" $3; }
 o=$(xp mi_ok fstab_yes disk); [ "$o" = $'Number: free GB (10^9 bytes); small bar: used space\n/  659GB free of 2.0TB, 65% used\n/data2  1.7TB free of 2.0TB, 16% used\n/ yellow at 100 GB, red at 30 GB\n/data2 yellow at 200 GB, red at 50 GB' ] && pass=$((pass+1)) || miss t16-disk "$o"

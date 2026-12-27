@@ -54,3 +54,9 @@
 - why: the custom block's default format already pads each side; the number stays %3d, so width is fixed.
 - tried-failed: none.
 - next: none.
+
+## DISK2-T review fixes, findings 3-7 (2026-12-27)
+- done: scripts/disk2.sh reads df through `read -t` from a process substitution (`timeout -k 1`), and skips df while one older than 5 s is left (`pgrep -O`, one line, no state). scripts/disk-io.sh shows "IO ERR" when the state write fails; a state dir of another user is not used. scripts/monitor-ddc.sh counts failed detects (`detect_fails`): retries at 30 s twice, then every 300 s; a successful resolve resets. test.sh rows t14c/d, t20-t22b, d22/d22b (362 pass); each fails with its rule removed (10 mutations on a copy). took ~22 min (box 8).
+- why: an age test on the running df needs no lock file and does not flag two bars asking at once. The /tmp/custom_barista path is kept (spec), so a second user without XDG_RUNTIME_DIR gets IO ERR.
+- tried-failed: none.
+- next: none. Finding 7's hover-daemon part is with another agent.

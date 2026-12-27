@@ -28,6 +28,9 @@ for p in / "${DISK2_PATH:-/data2}"; do
   seen=${c%% *}; cur+="$p $c"$'\n'
 done
 
+# a state directory of another user (the /tmp fallback is shared) is neither read nor written
+[ -e "$dir" ] && [ ! -O "$dir" ] && state=/dev/null/disk-io
+
 # state file: line 1 the time, then "path id read written read_rate write_rate"
 old=$(cat "$state" 2>/dev/null)
 # under 0.5 s since the last run: the stored rates are shown and the state stays
@@ -46,11 +49,13 @@ if [ "${1:-}" = list ]; then
   awk "$awk_eng"' NF { printf "%s  R %s  W %s\n", $1, eng3($5), eng3($6) }' <<<"$rows"
   exit 0
 fi
+werr=
 if [ "${keep:-0}" != 1 ]; then
   mkdir -p -m 700 "$dir" 2>/dev/null; chmod 700 "$dir" 2>/dev/null
-  { printf '%s\n%s\n' "$now" "$rows" >"$state.$$" && mv -f "$state.$$" "$state"; } 2>/dev/null
+  { printf '%s\n%s\n' "$now" "$rows" >"$state.$$" && mv -f "$state.$$" "$state"; } 2>/dev/null || werr=1
 fi
-if [[ $rows != "/ "* ]]; then
+# without a stored state every rate would read 0.0kB, as if idle
+if [[ $rows != "/ "* || -n $werr ]]; then
   jq -nc '{icon: "disk_drive", state: "Critical", text: "IO ERR"}'
 else
   text=$(awk "$awk_eng"' { a += $5; b += $6 } END { dim = "<span color=\047#777777\047>"; printf "%sR</span> %s %sW</span> %s", dim, eng3(a), dim, eng3(b) }' <<<"$rows")
