@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-No agent running (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed. Next: the CHIP-VOL2 real try when the user is idle → `chore` (the agent that wrote `tmp/chip-vol/try.py`, dry runs pass). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running: chore (SETUP-V77 decision page, reused, started 2026-12-27 16:07) → `docs/design/SETUP-V77/questions.html`, `docs/USER_TODO.html` (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed. Next: the CHIP-VOL2 real try when the user is idle → `chore` (the agent that wrote `tmp/chip-vol/try.py`, dry runs pass). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -37,7 +37,7 @@ Backlog 2026-12-27: 0 free, 0 held
 
 2. [x] GEN-COMPACT-ARGS (d2d847b, reviewed, 439 tests pass): `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
 
-3. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) read-only gap list against the v77 templates, unblocked → chore; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold for (b): the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks. Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
+3. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) done: 23 gaps in `tmp/setup-v77/gaps.md` (untracked): 15 wording and page changes, 8 about pushing; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold for (b): the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks. Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
