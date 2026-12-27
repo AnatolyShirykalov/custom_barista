@@ -135,7 +135,7 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 | 5 left click at 75 | 75 | grey 86 | no change |
 | 6 notch up | 75 -> 79 | yellow 91 | 0.11 / 0.20 |
 
-  End: raw 79, switch on, pointer back, both bars yellow 91 without an error block. One xdotool notch = one step. took ~14 min over all attempts (box 21).
-- why: the user's 79 was kept, so the raising click from below 75 and the fast-scroll guard were not tried with real events (tests c9, c10, c13, c18-c20 cover them with the fake amixer).
+  End: raw 79, switch on, pointer back, both bars yellow 91 without an error block. One xdotool notch = one step. Delays, raw levels, switch and "pointer back" come from the script's output, saved in `tmp/chip-vol/try-output.txt` (untracked). took ~14 min over all attempts (box 21).
+- why: the level ends at 79 on purpose (the user's own setting), although the spec's acceptance check 4 says it ends at 75. Not tried with real events: raising click from below 75; fast scroll up (guard); muted state and unmute by click; wheel, click and popup on DP-2 (that bar was only looked at). Rows c3, c9, c10, c13, c15, c18-c20 cover the script's part of the first three with the fake amixer.
 - tried-failed: 15:40 level not 75, then user active (46 s idle): nothing sent. 16:09 the script's x position was wrong: pointer and one notch down landed on the date block (no wheel action there), level stayed 79; position corrected to x 5910, run again after 120 s idle.
 - next: none for the real try; `tmp/chip-vol/try.py` (untracked) repeats it while the level is 79.
