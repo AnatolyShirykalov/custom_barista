@@ -578,6 +578,6 @@ for f in config.toml compact.toml; do
     pass=$((pass+1)) || miss c16 "$f"
 done
 cv_set 75; o=$(CHIP_AMIXER=$t/chip/amixer CHIP_CARD_DIR=$cv/card CHIP_FAKE=$cv "$d/explain.sh" chipvol)
-[ "$(wc -l <<<"$o")" = 6 ] && grep -q 'Now 86 of 100 (-9 dB), on. Normal: 86, grey' <<<"$o" && grep -q '^Left click: to 86 (19 up at most, once a second), unmute\.$' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
+[ "$(wc -l <<<"$o")" = 6 ] && grep -q 'Now 86 of 100 (-9 dB), on. Normal: 86, grey' <<<"$o" && grep -q '^Left click: to 86 (19 up at most, once a second), unmute\.$' <<<"$o" && grep -q '^If the level is low, turn the normal volume down before raising it\.$' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
 [ "$(DISPLAY="" python3 "$d/hover-daemon.py" --selftest 2>&1 | grep -c '[0-9]:chipvol')" = 2 ] && grep -q 'key in (.*"chipvol")' "$d/hover-daemon.py" && pass=$((pass+1)) || miss c17 "key lookup / re-read"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

@@ -53,7 +53,7 @@ info() {
   echo 'Not for USB or HDMI sound.'
   echo 'Scroll: about 5 per notch; a fast scroll up stops near normal.'
   echo "Left click: to $(pct $NORMAL) (19 up at most, once a second), unmute."
-  echo 'If low: lower normal volume first.'
+  echo 'If the level is low, turn the normal volume down before raising it.'
 }
 
 # loudness guard: stores this raise's time; true only if it was stored and the raise before is 1 s or more away

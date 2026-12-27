@@ -79,7 +79,7 @@ Now 86 of 100 (-9 dB), on. Normal: 86, grey; anything else is yellow.
 Not for USB or HDMI sound.
 Scroll: about 5 per notch; a fast scroll up stops near normal.
 Left click: to 86 (19 up at most, once a second), unmute.
-If low: lower normal volume first.
+If the level is low, turn the normal volume down before raising it.
 ```
 Line 2 when muted: `Now muted (level 86 of 100, -9 dB). Normal: ...`. S4: three lines, line 1, `amixer failed: level unknown.` and line 3 (no scroll or click lines); `info` gives `amixer` 1 s, so a hang shows this within the hover daemon's 2 s. S5: the single line `No ALC1220 sound chip on this machine.`
 
