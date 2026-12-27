@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: code-reviewer (reused; re-check of the SETUP-V77 decision page, 62364c0 + 4f016c1, started 2026-12-27 16:09) → read-only (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed. Next: the CHIP-VOL2 real try when the user is idle → `chore` (the agent that wrote `tmp/chip-vol/try.py`, dry runs pass). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running: chore (reused; CHIP-VOL2 real try, started 2026-12-27 16:09) → live DP-0 bar, `docs/progress/widgets.md` (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed; after it 62364c0 and 4f016c1 (decision page) are accepted, not pushed. Next: review the try's note, tick CHIP-VOL2, push. Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -47,7 +47,7 @@ Backlog 2026-12-27: 0 free, 0 held
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-- User idle for the CHIP-VOL2 try: a background wait of this session (started 2026-12-27 15:42, at most 30 min) ends when the user is idle. By hand: `python3 tmp/chip-vol/idle.py` prints the idle seconds; at 120 or more start the `chore` agent with `python3 tmp/chip-vol/try.py`.
+none
 
 ## Recurring checks
 
