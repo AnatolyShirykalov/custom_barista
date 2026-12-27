@@ -26,14 +26,14 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: widget-builder CHIP-VOL2 (handed off 2026-12-27; edits `README.md`, `scripts/chip-vol.sh`, `scripts/explain.sh`, `scripts/test.sh`, `scripts/testdata/chip/`, `install.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`, deploys; check: `bash scripts/test.sh && test "$(amixer -c Generic_1 cget name='Master Playback Volume' | sed -n 's/^  : values=//p')" = 75`; next /roadmap: run the check, `scripts/chip-vol.sh` shows 86, get its commits reviewed by `code-reviewer`, tick or re-queue, then push); push chore (handed off 2026-12-27; check: `git fetch -q origin && git status -sb | head -1`; re-queue the push if ahead).
+No agent running. CHIP-VOL2 61bc361 (built and deployed, 432 tests pass, level 75; needs review; next /roadmap: start its `code-reviewer` review, then tick or re-queue, then push; 9e7ad51 is pushed).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 0/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [ ] CHIP-VOL2 (running, see above; with the user's change of 2026-12-27: the bar shows 0-100 like brightness and contrast, dB only in the tooltip): left click raises the level by at most 12 dB per click; clearer hover text, no scroll/click offer in the error popup (`docs/design/CHIP-VOL/review.md`); the scroll guard fails quiet when it can't store the time and takes the time before the lock; stricter rows. Done when: spec, script and rows agree, tests green, deployed, agent review accepted; a real wheel notch, click and hover on a bar were tried once (user idle, or the user says it works) → widget-builder.
+1. [ ] CHIP-VOL2 (61bc361, deployed; needs review and one real wheel notch, click and hover; with the user's change of 2026-12-27: the bar shows 0-100 like brightness and contrast, dB only in the tooltip): left click raises the level by at most 12 dB per click; clearer hover text, no scroll/click offer in the error popup (`docs/design/CHIP-VOL/review.md`); the scroll guard fails quiet when it can't store the time and takes the time before the lock; stricter rows. Done when: spec, script and rows agree, tests green, deployed, agent review accepted; a real wheel notch, click and hover on a bar were tried once (user idle, or the user says it works) → widget-builder.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
