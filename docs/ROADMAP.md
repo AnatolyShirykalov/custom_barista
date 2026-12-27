@@ -30,12 +30,14 @@ No agent running (session 10; options: away ctx=300k agents=70 lane=10). Pushed:
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 2/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 3/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
 1. [ ] CHIP-VOL2 (61bc361, cafeccf; built, reviewed, deployed): only the real try is left: hover, wheel and click once on the DP-0 bar. The chip level is raw 79 (bar 91) since 2026-12-27 15:37:07, probably the user's own wheel notch; leave it and end the try there. hold: the user idle for 120 s (see Background checks). Done when: `tmp/chip-vol/try.py` (untracked, six steps) ran and matches the spec, or the user says it works → chore.
 
 2. [x] GEN-COMPACT-ARGS (d2d847b, reviewed, 439 tests pass): `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
+
+3. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) read-only gap list against the v77 templates, unblocked → chore; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold for (b): the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks. Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
