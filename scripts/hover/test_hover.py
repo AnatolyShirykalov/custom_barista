@@ -130,5 +130,32 @@ fx.flush = lambda: None
 dm.rediscover()
 check("h18", seen == ["enter"] and not fx.q, f"seen={seen} queued={fx.q}")
 
+# h19: live keys are read again on every hover; runner/reboot keep 11 lines (legend + list), others 6;
+# a timeout gives no popup and is not cached
+import tempfile
+with tempfile.TemporaryDirectory() as t:
+    with open(f"{t}/explain.sh", "w") as f: f.write(f'#!/bin/sh\ncat "{t}/text"\n')
+    os.chmod(f"{t}/explain.sh", 0o755)
+    def put(s):
+        with open(f"{t}/text", "w") as f: f.write(s)
+    hd.EXPLAIN, dm.texts, dm.texts_mt = f"{t}/explain.sh", {}, 0
+    for k in ("runner", "reboot", "disk", "io"):
+        put("one\n"); a = dm.text(k); put("two\n"); b = dm.text(k)
+        check("h19", (a, b) == ("one", "two"), f"{k} not read fresh: {a!r} {b!r}")
+    put("".join(f"{i}\n" for i in range(1, 13)))
+    for k, n in (("runner", 11), ("reboot", 11), ("disk", 6), ("io", 6)):
+        got = dm.text(k).split("\n")
+        check("h19", got == [str(i) for i in range(1, n + 1)], f"{k}: {len(got)} lines, want {n}")
+    run = hd.subprocess.run
+    def slow(*a, **kw): raise subprocess.TimeoutExpired(a[0], 2)
+    try:
+        hd.subprocess.run = slow; a = dm.text("load")
+        hd.subprocess.run = run; b = dm.text("load")
+        check("h19", a is None and b and b.startswith("1\n"), f"timeout: {a!r} then {b!r}")
+    except subprocess.TimeoutExpired:
+        check("h19", False, "timeout not caught")
+    finally:
+        hd.subprocess.run = run
+
 print(f"pass={pas} fail={fail}")
 sys.exit(1 if fail else 0)

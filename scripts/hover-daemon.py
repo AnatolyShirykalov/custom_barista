@@ -347,9 +347,13 @@ class Daemon:
         mt = os.stat(EXPLAIN).st_mtime
         if mt != self.texts_mt:
             self.texts, self.texts_mt = {}, mt
-        if key not in self.texts or key.startswith("ddc-") or key in ("disk", "io"):  # live values (state files, df; ~10 ms)
-            r = subprocess.run([EXPLAIN, key], capture_output=True, text=True, timeout=2, env={**os.environ, "EXPLAIN_DRY": "1"})
-            self.texts[key] = "\n".join(r.stdout.rstrip("\n").split("\n")[:6]) if r.returncode == 0 else None
+        if key not in self.texts or key.startswith("ddc-") or key in ("disk", "io", "runner", "reboot"):  # live values (state files, df; ~40 ms)
+            try:
+                r = subprocess.run([EXPLAIN, key], capture_output=True, text=True, timeout=2, env={**os.environ, "EXPLAIN_DRY": "1"})
+            except subprocess.TimeoutExpired:   # no popup this time, not cached: the next hover asks again
+                log(f"explain.sh {key}: timeout"); return None
+            n = 11 if key in ("runner", "reboot") else 6   # legend + list
+            self.texts[key] = "\n".join(r.stdout.rstrip("\n").split("\n")[:n]) if r.returncode == 0 else None
         return self.texts[key]
 
     def apply(self, b, acts):

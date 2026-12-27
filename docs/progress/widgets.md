@@ -88,3 +88,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: at interpreter shutdown the daemon stdin thread holds the buffered stdin lock (`_enter_buffered_busy` abort). stdout is written with os.write, so only stderr needs a flush.
 - tried-failed: none. The 2026-12-26 SIGSEGV dumps are another bug (`python -I -`, crash in libpipewire via gi), not hover-tee.
 - next: nothing.
+
+## HOVER-LIVE runner and reboot tooltips (2026-12-27)
+- done: scripts/hover-daemon.py `text()` reads `runner` and `reboot` on every hover and keeps 11 lines for them (6 for the rest); an explain.sh timeout is logged, shows no popup and is not cached. Rows h19 in scripts/hover/test_hover.py (each fails without its fix or key). explain.sh takes 17 ms (runner), 35 ms (reboot); an 11-line popup is 284 px high, up to 1043 px wide. took ~5 min (box 5)
+- why: both print live lists; explain.sh may run its list script for 5 s, the daemon waits 2 s.
+- tried-failed: mutation runs on a copy read a stale `__pycache__` of hover-daemon.py (same size, same second); rerun with PYTHONDONTWRITEBYTECODE=1.
+- next: nothing.
