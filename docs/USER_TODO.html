@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- roadmap-init v76 -->
-<!-- next-uid: U-10 -->
+<!-- next-uid: U-11 -->
 <!-- todo-branch: master -->
 <!-- USER_TODO page (roadmap-init template). Open actions for the user only. Editing rules for sessions and agents:
      - Every action has a code U-<n> in span.uid: sequential, never reused. Take the code from the next-uid comment above and bump it; a deleted item's code is never given out again. The user reports results by code ("U-3 done").
@@ -172,6 +172,11 @@ code.cmd { display:block; position:relative; margin:6px 0; padding:10px 84px 10p
 <ol class="checks"><li>Open <a href="https://github.com/greshake/i3status-rust/issues/2351">issue 2351</a> (someone else reported the same bug on 2026-12-01, without the cause).</li><li>Paste the comment text from the draft.</li><li>Tell me "U-1 posted".</li></ol>
 <p class="note">Why: optional, it only helps i3status-rust; your bar is not affected. Say "drop U-1" to remove it. Details: <a href="design/D3-i3status-rust/upstream-issue.html">comment draft</a></p>
 </li>
+  <li class="todo">
+    <h3><span class="uid">U-10</span> You: allow one added sentence in the deploy instructions; tell me yes or no <span class="src">COMPACT-HINT, chat, 1 min, 2026-12-27, checked 2026-12-27 14:29</span></h3>
+    <ol class="checks"><li>Tell me "U-10 yes" or "U-10 no".</li></ol>
+    <p class="note">Why: two instruction files (CLAUDE.md, builder rules) omit that the second bar needs <code class="cmd">scripts/gen-compact.sh</code> before the installer after a config edit. The agent wants your word first. No answer: nothing changes.</p>
+  </li>
   </ul>
 </section>
 
