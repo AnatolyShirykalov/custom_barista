@@ -22,7 +22,7 @@ Earlier rule (2026-11-17, user picked "Batched push, deploy freely"): agents com
 
 ## Deploy freely (`deploy-freely`, deploy; 2026-11-17)
 *Installing and restarting the live bar needs no confirmation.*
-After checks pass: `./install.sh --yes` (config-only edits: `i3-msg restart`); verify both bars run i3status-rs with no error blocks.
+After checks pass: `./install.sh --yes` (config edits need it too, because the bars read the generated copies in `~/.config/custom_barista/`); verify both bars run i3status-rs with no error blocks.
 **Why:** user picked "Batched push, deploy freely".
 **How to apply:** builders deploy their own finished item. [[batched-push]]
 
