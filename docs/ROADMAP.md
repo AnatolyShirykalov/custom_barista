@@ -25,10 +25,10 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 ## In flight
 
-Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
+Done recently (session 11, 2026-12-27): setup v77 with review before master; plainer last line in the chip hover text, live on both bars. Session 10: chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: `code-reviewer` (1897a81, 8d55302, 1a6eb24 and this roadmap commit) → read-only; then `chore` pushes. Options: away ctx=300k agents=70 (5 started) lane=10.
-Pushed: 4cbc5d5 → origin/master (2026-12-27 16:16). The local commits after it go up in one push after both items are reviewed, because the push policy allows one push per 10 min.
+Running: `chore` (push of everything up to this commit). Options: away ctx=300k agents=70 (7 started) lane=10.
+Pushed: 4cbc5d5 → origin/master (2026-12-27 16:16). Every commit up to ecb418a is accepted (`push-policy ready`, held: 0); the push item takes them and the docs-only commits after them.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
