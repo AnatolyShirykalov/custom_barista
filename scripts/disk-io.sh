@@ -46,13 +46,15 @@ rows=$(awk -v now="$now" -v keep="${keep:-0}" -v list="${1:-}" '
 # eng3 of the spec, smallest unit k (5 characters)
 awk_eng='function eng3(v,  i, x) { i = 1; while (v/1000^i >= 999.5 && i < 4) i++; x = v/1000^i; return sprintf(x < 9.95 ? "%.1f" : "%3.0f", x) substr("kMGT", i, 1) "B" }'
 if [ "${1:-}" = list ]; then
+  # the same error as the block; list writes nothing, so a failed write is not seen here
+  if [[ $state == /dev/null/* || $rows != "/ "* ]]; then echo "IO ERR"; exit 0; fi
   awk "$awk_eng"' NF { printf "%s  R %s  W %s\n", $1, eng3($5), eng3($6) }' <<<"$rows"
   exit 0
 fi
 werr=
 if [ "${keep:-0}" != 1 ]; then
   mkdir -p -m 700 "$dir" 2>/dev/null; chmod 700 "$dir" 2>/dev/null
-  { printf '%s\n%s\n' "$now" "$rows" >"$state.$$" && mv -f "$state.$$" "$state"; } 2>/dev/null || werr=1
+  { printf '%s\n%s\n' "$now" "$rows" >"$state.$$" && mv -f "$state.$$" "$state"; } 2>/dev/null || { werr=1; rm -f "$state.$$" 2>/dev/null; }
 fi
 # without a stored state every rate would read 0.0kB, as if idle
 if [[ $rows != "/ "* || -n $werr ]]; then

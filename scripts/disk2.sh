@@ -16,12 +16,12 @@ normal() { printf "<span color='#777777'>%s</span>%s" "$(eng3 "$free")" "$(bar)"
 # df limit per disk: list mode asks both disks and the hover daemon gives up after 2 s
 dfwait=2; [ "${1:-}" = list ] && dfwait=0.8
 # df runs beside the shell, so read gives up in time even when df does not die; while one older than 5 s is left
-# (stuck in the kernel), no further df is started
+# (stuck in the kernel), no further df is started. exec: no process may keep the caller's stderr, the hover daemon waits for it
 space() {
   local line=
   if [ -n "$2" ]; then line=$(tail -n1 "$2" 2>/dev/null)
-  elif ! pgrep -O "${DISK2_STUCK:-5}" -f "(^|[ /])df -B1 --output=avail,size,pcent $1\$" >/dev/null 2>&1; then
-    read -r -t $dfwait line < <({ timeout -k 1 $dfwait df -B1 --output=avail,size,pcent "$1" | tail -n1; } 2>/dev/null)
+  elif ! pgrep -O "${DISK2_STUCK:-5}" -f "^([^ ]*/)?((ba)?sh [^ ]*/)?df -B1 --output=avail,size,pcent $1\$" >/dev/null 2>&1; then
+    read -r -t $dfwait line < <(exec 2>/dev/null; timeout -k 1 $dfwait df -B1 --output=avail,size,pcent "$1" | tail -n1)
   fi
   read -r free size pct <<<"$line"
   [[ $free =~ ^[0-9]+$ && $size =~ ^[0-9]+$ ]]

@@ -60,3 +60,9 @@
 - why: an age test on the running df needs no lock file and does not flag two bars asking at once. The /tmp/custom_barista path is kept (spec), so a second user without XDG_RUNTIME_DIR gets IO ERR.
 - tried-failed: none.
 - next: none. Finding 7's hover-daemon part is with another agent.
+
+## DISK2-T second review fixes (2026-12-27, tmp/recurring/review-batch2-2026-12-27.md)
+- done: findings 1-4 and 6 fixed (scripts/disk2.sh, scripts/disk-io.sh, scripts/test.sh rows t14e/f, t22c/d, looser t22/t22b; 372 pass; t14e, t14f, t22c, t22d fail with the old scripts). Finding 5 fixed in docs/working-agreements.md only. took ~7 min (box 5).
+- why: the pgrep pattern is anchored at the start with an optional sh/bash, so the fake df still matches. CLAUDE.md:8 and .claude/agents/widget-builder.md:18 are left: an agent brief does not authorize editing them.
+- tried-failed: none.
+- next: main session or user adds to both lines: "`install.sh` only copies `compact.toml`: after an edit of `config.toml` run `scripts/gen-compact.sh`, then `./install.sh`". `disk-io.sh list` cannot see a failed write (full disk), it only reports a foreign state directory or missing counters.
