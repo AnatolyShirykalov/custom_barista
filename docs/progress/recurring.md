@@ -299,3 +299,18 @@ Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-revi
 - **tried-failed**: none.
 - **not checked**: states not on screen (reboot, battery, Wi-Fi, runner running/pending/ERR, ddc stale/failed, MUT, 100%); hover popups on screen (text only read via `scripts/explain.sh`, pointer not moved).
 - **next**: main session merges this note and queues findings 1+2 as one widget-builder item.
+
+## 2026-12-27 Docs freshness (chore)
+
+- **done** (took ~3 min, box 5):
+  - CLAUDE.md vs code: second-disk clause was missing, added. Rest of the lines checked against scripts/, i3/bars.conf.tmpl, .claude/agents/: no other stale line found.
+  - README.md: disk blocks were covered; added their `list` argument. Compact-bar drops match scripts/gen-compact.sh.
+  - docs/working-agreements.md: 116 lines (limit 150); agent list and recurring-row list match; after-wrapup "push" now points to `/roadmap` and `batched-push`.
+  - `/roadmap` command: 1990 words (limit 2100).
+  - USER_TODO: caps check passes (caps_ok true), no edit. "Nothing waits on you right now." (docs/USER_TODO.html line 83) contains the status word "now": listed, not edited (brief: only if caps fail). U-1 is the only open item; decide_without_page empty.
+  - rule-sweep (agreements after 2026-12-11: batched-push, bar look 2026-12-25 addition, intake-not-start, challenge-ideas, rule-change-sweep, setup-upgrades): 16/33/9/4/9/13 hits; none states an old rule in a file to fix (hits are the current rule, unrelated wording, the kept "Earlier rule", or skill templates/scripts).
+  - Two user rules in tension, not resolved: `intake-not-start` / `/roadmap` "rank them first" vs "Don't push back a request the user is waiting on" (2026-11-18).
+  - Left for SETUP-73: `wipe-list` line in CLAUDE.md, `review-by-agent`, page look, newer template text in .claude/ and the roadmap.
+- **why**: minimal edits, no user rule changed in meaning.
+- **tried-failed**: none.
+- **next**: main session merges this note into docs/progress/recurring.md; rule tension settled by the /roadmap ranking line (new asks first, a waited-on one keeps its place). "Last run" text: 2026-12-27.
