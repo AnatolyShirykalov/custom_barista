@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-No agent running. CHIP-VOL2 61bc361 (built and deployed, 432 tests pass, level 75; needs review; next /roadmap: start its `code-reviewer` review, then tick or re-queue, then push; 9e7ad51 is pushed).
+Running: code-reviewer (CHIP-VOL2 code, 61bc361) → read-only; bar-designer (CHIP-VOL2 look and wording) → `docs/design/CHIP-VOL/review.md`; both started 2026-12-27 15:19, session 10 (options: away ctx=300k agents=70 lane=10). After both accept: one real wheel notch, click and hover while the user is idle → `chore`, then tick, then push (61bc361 and later are not pushed).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
