@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-LIVE widget-builder → `scripts/hover-daemon.py`, `scripts/hover/test_hover.py`, deploys; DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`; review of bad5d76, 495b330, d4e80c6 code-reviewer (then push) → read-only; review of 1c9643b, 6b9864f code-reviewer → read-only; DEPS-NODE small-jobs → `.claude/agents/dep-updater.md`, version stamps.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-LIVE widget-builder → `scripts/hover-daemon.py`, `scripts/hover/test_hover.py`, deploys; DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`; review of bad5d76, 495b330, d4e80c6 code-reviewer (then push) → read-only; review of 1c9643b, 6b9864f, d42732f code-reviewer → read-only.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -38,7 +38,7 @@ Queue: 9/13 (short: the backlog is empty; new wishes from the user go first)
 4. [x] (d4e80c6) Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
 5. [x] (no commit: nothing to fix) Dependency updates check (recurring, last 2026-12-11) → dep-updater.
 6. [ ] (built: 1c9643b, 6b9864f; agent review running) SETUP-73 [msg 20261226-165355-claude_setup-1a6c, 20261227-070805-claude_setup-10cb, 20261227-072826-claude_setup-755f]: roadmap setup v64 → v73, with the `wipe-list` line in `CLAUDE.md`, `review-by-agent` and the page look. After Docs freshness (same files) and with no other agent editing `.claude/`. Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
-7. [ ] DEPS-NODE (with the v74 stamp: only user-level tools changed): drop `node` from the dependency lists (no script uses it): the Dependency updates row in `docs/ROADMAP.md` and the description in `.claude/agents/dep-updater.md`. After SETUP-73 (same files). Done when: `grep -rnw node` finds neither → small-jobs.
+7. [ ] (built: d42732f; agent review running) DEPS-NODE (with the v74 stamp: only user-level tools changed): drop `node` from the dependency lists (no script uses it): the Dependency updates row in `docs/ROADMAP.md` and the description in `.claude/agents/dep-updater.md`. After SETUP-73 (same files). Done when: `grep -rnw node` finds neither → small-jobs.
 8. [ ] HOVER-LIVE: `scripts/hover-daemon.py:350,352`: runner and reboot tooltips keep the text of the first hover and are cut to 6 lines (spec 11). Done when: both are read fresh with up to 11 lines, `disk`/`io` freshness is tested, deployed → widget-builder.
 9. [ ] DISK2-T: `scripts/disk2.sh` answers in 2 s also when df ignores TERM; `scripts/disk-io.sh` shows an error when its state file is unwritable and checks the /tmp owner; `scripts/monitor-ddc.sh` failing detect backs off; tests for same device once, btrfs, 2 s limit. Findings: `docs/progress/recurring.md` 2026-12-27 → widget-builder.
 
