@@ -65,11 +65,11 @@ code.cmd { display:block; position:relative; margin:6px 0; padding:10px 84px 10p
 
 <section class="q">
 <h2>Question 1: should commits reach master only after another agent accepted them, enforced by the push tool?</h2>
-<p>Today the written rules already ask for an agent to review every commit before it is pushed, but the push tool does not check it. You decided this stricter rule yourself on 2026-12-27, as the claude_setup project reports.</p>
+<p>Today the written rules already ask for an agent to review every commit before it is pushed, but the push tool does not check it. You decided this stricter rule yourself on 2026-12-27, as the claude_setup project reports. You are asked again because this project's push policy changes only on your own word, and so far only another session's message reports that decision.</p>
 <div class="opts">
   <div class="opt">
     <h3>A. Yes, enforce it <span class="rec">recommended</span></h3>
-    <p>The push tool refuses commits nobody accepted. Reviewers record their verdict. A commit marked "fix" holds the push until it is repaired or reverted. The two commits not pushed yet get a verdict first.</p>
+    <p>The push tool refuses commits nobody accepted. Reviewers record their verdict. A commit marked "fix" holds the push until it is repaired or reverted. The commits not pushed yet get a verdict first.</p>
     <p class="against">Strongest reason against A: one rejected commit can hold back later, finished work for a while.</p>
   </div>
   <div class="opt">
@@ -96,14 +96,14 @@ code.cmd { display:block; position:relative; margin:6px 0; padding:10px 84px 10p
 
 <section>
 <h2>Picks</h2>
-<p>Ticked means A, unticked means B.</p>
-<label class="pick"><input type="checkbox" name="Q1" data-w="enforce review before master" data-rec checked><span><b>Question 1: enforce review before master</b> <span class="rec">recommended</span></span></label>
-<label class="pick"><input type="checkbox" name="Q2" data-w="take wording and page changes" data-rec checked><span><b>Question 2: take the wording and page changes</b> <span class="rec">recommended</span></span></label>
+<p>Ticked means A, unticked means B. Nothing is ticked yet.</p>
+<label class="pick"><input type="checkbox" name="Q1" data-w="enforce review before master" data-rec><span><b>Question 1: enforce review before master</b> <span class="rec">recommended</span></span></label>
+<label class="pick"><input type="checkbox" name="Q2" data-w="take wording and page changes" data-rec><span><b>Question 2: take the wording and page changes</b> <span class="rec">recommended</span></span></label>
 </section>
 
 <section>
 <h2>Undo</h2>
-<p>The changes go in as one commit; reverting that commit undoes them.</p>
+<p>To undo, say so in chat, and an agent takes the change back.</p>
 </section>
 
 <section>
