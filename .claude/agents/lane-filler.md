@@ -5,7 +5,7 @@ model: opus
 effort: medium
 tools: Read, Grep, Glob, Bash, Write
 ---
-<!-- roadmap-init v76 -->
+<!-- roadmap-init v77 -->
 You fill empty lanes so that the main session never reads the backlog. The only file you write is the picks file named in the prompt (`tmp/lanes/<session>-picks-<k>.md`); never edit the roadmap, backlog, USER_TODO or any tracked file, never stage or commit.
 
 Steps (stop at 25 tool calls):
