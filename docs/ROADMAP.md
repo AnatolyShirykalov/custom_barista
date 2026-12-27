@@ -50,7 +50,7 @@ Queue: 15/13 (the backlog is empty; new wishes from the user go first)
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
-- [ ] COMPACT-HINT: `CLAUDE.md:8` and `.claude/agents/widget-builder.md:18` should add that an edit of `config.toml` needs `scripts/gen-compact.sh` before `./install.sh` (done in `docs/working-agreements.md:25`, 423cbb6). Hold: the user's yes (U-10), the agent declined to edit instruction files on a brief alone → small-jobs.
+none
 
 ### Background checks
 
