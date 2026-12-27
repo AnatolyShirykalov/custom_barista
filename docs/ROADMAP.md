@@ -12,10 +12,11 @@ Scope: whole project: maintenance of the custom_barista i3 status bar (fixing wi
 - A request in the `/roadmap` arguments is one more item: it starts first and the other lanes fill from "Queued next" as usual, unless the notes limit the run ("only this", "nothing from the backlog").
 - Split work into small tasks a fresh agent can finish in a small context: one item per brief (with Done when/check); the agent stops after it. Reuse a finished agent for the next item by SendMessage (this session only, same role and model tier) when its "completed" usage shows ≤ 50k tokens and ≤ 15 tool uses and you send within 4 min (cache still warm), or when its knowledge fits (spec writer reviews the build, builder fixes its own review findings, auditor does the follow-up) and it stayed ≤ 80k tokens. Otherwise start a new agent; mark a reuse "(reused)" in "In flight".
 - Each agent finishes its item fully, records status in `docs/progress/<workstream>.md`, puts the lines for this file into its report (only the main session edits it, unless the brief names it as that agent's path), commits its code (pushing: only the push item, under the push policy below).
-- Push policy: `mode=solo; remote=origin; default=master; batch=10m; ours=claude/*; integration=none` (user 2026-12-20; agents push under it as `/roadmap` says; change only on the user's word).
+- Push policy: `mode=solo; remote=origin; default=master; batch=10m; ours=claude/*; integration=none; review=before` (user 2026-12-20; `review=before` user 2026-12-27, SETUP-V77 Q1: only commits accepted by an agent that did not write them reach master; agents push under it as `/roadmap` says; change only on the user's word).
 - No waiting agents: long jobs run detached (`nohup … > log/<name>.log 2>&1 &`), capped (`timeout 30m` or an item limit), resumable and safe to kill, and leave a check item under "Background checks" with the check command and the command for the next chunk.
 - Every change keeps `bash scripts/test.sh` green and the bar running (both bars show i3status-rs, no error blocks).
 - Name every file by its full path, never a bare file name: absolute (`/home/…/file`) in anything the user reads (replies, agent reports, USER_TODO text, decision pages), from the project root in the roadmap, backlog, progress notes and docs (HTML `href`/`src` stay relative so links work).
+- What the user reads says what was done and what it means, in plain words (`say-what-was-done`): a commit hash only where they check something with it, a file only where they open it (agent reports to the main session, this file and the notes keep hashes); a question says what happens today and what each answer changes. A page they are asked to read is written for them (`pretty-pages`; a template or by hand with `~/.claude/bin/page-look`, `md2html` only for reference pages) and its offered answers are clickable.
 - New items go to `docs/BACKLOG.md` unless they are next. `/wrapup` moves finished items verbatim to `docs/roadmap-archive/` (look there for the history of done work) and refills "Queued next" from the backlog.
 - My action items live in `docs/USER_TODO.html` (U-1, U-2, …; links, pictures); refresh it whenever an item on the user appears or is done, at every session start and at `/wrapup`.
 - Deploy = `./install.sh --yes` (config edits too: the bars read the generated copies in `~/.config/custom_barista/`); agents may do it without asking after the checks pass.
@@ -26,18 +27,20 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: none. Pushed: 4cbc5d5 → origin/master (2026-12-27 16:15); every code, design and notes commit up to it is reviewed. The wrapup commits after it (roadmap, to-do page, archive only) are local, because the push policy allows one push per 10 min; next /roadmap: push them first → chore.
+Running: `chore` (SETUP-V77, 17:58) → `.claude/commands/roadmap.md`, `.claude/agents/*.md`, `docs/USER_TODO.html` (top comment, style, script), `docs/working-agreements.md`; `widget-builder` (CHIP-HOVER-WORDS, 17:58) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`. Options: away ctx=300k agents=70 (2 started) lane=10.
+Pushed: 4cbc5d5 → origin/master (2026-12-27 16:15). The local commits after it go up in one push after both items are reviewed, because the push policy allows one push per 10 min.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 3/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [ ] CHIP-HOVER-WORDS: easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
+1. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (user 2026-12-27: both, enforced review before master and the wording and page changes). Gap list: `tmp/setup-v77/gaps.md` (untracked); P1 and W1 (this file) done, the rest (P2-P8, W2-W15) by the agent. Done when: `/roadmap-init check` items all present, version stamps v77, review accepted, first `push-policy ready` output sent back to claude_setup → chore, `code-reviewer`.
+2. [ ] CHIP-HOVER-WORDS: easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
+3. [ ] PUSH after items 1 and 2 are reviewed: record the verdicts, full suite on the accepted hash, push it. Done when: `git ls-remote origin master` shows the hash → chore.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
-- [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) done: 23 gaps in `tmp/setup-v77/gaps.md` (untracked): 15 wording and page changes, 8 about pushing; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold: U-11 (the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks). Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
 - [ ] Look/usability pass and Widget health (recurring): both triggers are true (new chip volume block, changed block scripts), but both ran 2026-12-25, at most once in 7 days. hold: date 2027-01-01 → bar-designer, chore.
 
 ### Background checks
@@ -65,6 +68,7 @@ A check is due when its "Runs when" cell is true (counted from "Last run") or it
 
 ## Decisions made
 
+- 2026-12-27: SETUP-V77 Q1, Q2: commits reach master only after another agent accepted them; plainer wording and answer buttons in pages.
 - 2026-12-27: CHIP-VOL: the chip level is a plain number 0-100 on the bar (normal 86, grey), the dB value only in the tooltip.
 - 2026-12-25: DISK2: second SSD as a grey number and two small fill bars together, read/write speed of both disks added up.
 - 2026-12-25: CTX-DIET D1-D4: catch-all agents (all but web-fetch), claude-artifacts, phone widget skills, Consensus skills off in this project; web design skills, caveman, Claude Docs, built-in commands, computer-use skills stay (do not offer again before they change). Log: `docs/decisions.log`.
@@ -75,5 +79,4 @@ Older decisions (2026-11-17 to 28): `docs/roadmap-archive/2026-11.md`.
 
 Each line carries its question text on the same line (E11: `U-16 (keep the end summary? yes / no)`), then `asked <date>` or `ask when <trigger>`; `/wrapup` asks those whose trigger has passed.
 
-- U-11 (SETUP-V77: should the push tool refuse commits no other agent accepted, and take the v77 wording and page changes? `docs/design/SETUP-V77/questions.html`). asked 2026-12-27; recommended: yes to both; default: waits, nothing applied.
 - U-1 (post the float-temperature cause as a comment on upstream issue #2351, opened by someone else 2026-12-01, from own GitHub account?). asked 2026-11-17, reworded 2026-12-25; default: waits (no action without the user).

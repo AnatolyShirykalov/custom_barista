@@ -2,3 +2,4 @@
 2026-12-25 DISK2 picks: Q1-A (second grey number), Q1-C (two small fill bars), Q2-A (speed of both disks); no: Q1-B (small disk icon only), Q2-B (speed of main disk only); rec: Q1-A, Q2-A; 2 q, 193 s on page
 2026-12-27 CHIP-VOL default: Q1-A (dB number)
 2026-12-27 CHIP-VOL reversed: Q1-A -> Q1-plain-number-0-100 - user: I agree, the dB value can still be in the tooltip
+2026-12-27 SETUP-V77 picks: Q1 (enforce review before master), Q2 (take wording and page changes); no: none; rec: Q1, Q2; 2 q, 26 s on page
