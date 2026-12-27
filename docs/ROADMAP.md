@@ -26,16 +26,18 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: chore push: wrapup batch (handed off 2026-12-25; check: `git fetch -q origin && git status -sb | head -1` shows no `ahead`; next /roadmap: run the check, remove this entry, re-queue the push if it is ahead)
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-EXIT widget-builder → `scripts/hover-tee.py`, `scripts/test.sh` lines 111-135; DISK2 size guard widget-builder → `scripts/test.sh` disk rows, `install.sh`; Code review code-reviewer → read-only; Docs freshness chore → `CLAUDE.md`, `README.md`, `docs/working-agreements.md`; Dependency updates dep-updater → `config.toml` only if a key broke.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 4/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 6/13 (short: the backlog is empty; new wishes from the user go first)
 
-1. [ ] DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
-2. [ ] Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
-3. [ ] Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
-4. [ ] Dependency updates check (recurring, last 2026-12-11) → dep-updater.
+1. [ ] HOVER-EXIT [msg 20261227-073129-claude_setup-373d]: `scripts/hover-tee.py` aborts at exit when the bar holds stdin open after the status command ended, and the exit code is lost. Done when: a test row with stdin held open gets the child's exit code and no crash, tests green, deployed → widget-builder.
+2. [ ] DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
+3. [ ] Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
+4. [ ] Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
+5. [ ] Dependency updates check (recurring, last 2026-12-11) → dep-updater.
+6. [ ] SETUP-73 [msg 20261226-165355-claude_setup-1a6c, 20261227-070805-claude_setup-10cb, 20261227-072826-claude_setup-755f]: roadmap setup v64 → v73, with the `wipe-list` line in `CLAUDE.md`, `review-by-agent` and the page look. After Docs freshness (same files) and with no other agent editing `.claude/`. Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
@@ -45,7 +47,7 @@ none
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-- CTX-DIET: next session start. Agents and `mcp__claude-artifacts` went off live 2026-12-25. Check: the five skills are absent from the session's listings, and its start size is under ~45.5k tokens (was ~47.6k) → remove this line; an item still listed: try its frontmatter name.
+none
 
 ## Recurring checks
 
