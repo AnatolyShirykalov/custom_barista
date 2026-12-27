@@ -85,6 +85,7 @@ printf '99, 16303\n' > "$cj"; o=$("$d/gpu.sh" "$cj"); printf '9, 5\n' > "$cj"; o
 [ "$(len "$o")" == "$(len "$o2")" ] && pass=$((pass+1)) || { echo "FAIL gpuwidth"; fail=$((fail+1)); }
 # compact.toml (DP-2 bar) is generated from config.toml and must be in sync and without the dropped parts
 "$d/gen-compact.sh" - | cmp -s - "$d/../compact.toml" && pass=$((pass+1)) || { echo "FAIL compact: out of sync, run scripts/gen-compact.sh"; fail=$((fail+1)); }
+mkdir "$gd/gcargs"; ! (cd "$gd/gcargs" && "$d/gen-compact.sh" --help 2>/dev/null) && [ -z "$(ls -A "$gd/gcargs")" ] && pass=$((pass+1)) || { echo "FAIL compact: --help must exit non-zero and write nothing"; fail=$((fail+1)); }
 grep -qE 'disk_space|disk-io\.sh|claude-usage\.sh|\$ip' "$d/../compact.toml" && { echo "FAIL compact: dropped block left"; fail=$((fail+1)); } || pass=$((pass+1))
 [ "$(grep -cE 'disk_space|disk-io\.sh|claude-usage\.sh"|\$ip ' "$d/../config.toml")" == 4 ] && pass=$((pass+1)) || { echo "FAIL compact: config.toml patterns changed, update gen-compact.sh"; fail=$((fail+1)); }
 # D5-R groups: 11 merge flags on DP-0 (6 separators + 2 ddc blocks + disk2 + sound + 1), 8 on DP-2; memory must not glue onto gpu on DP-2
