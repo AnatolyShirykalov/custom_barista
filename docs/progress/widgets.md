@@ -82,3 +82,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - tried-failed: none.
 - next: bar-designer review (DISK2 c).
 - DISK2 (c) review fix (2026-12-25): done: scripts/disk2.sh `list` gives df 0.8 s per disk (2 s otherwise), test.sh t16-hang; why: hover-daemon.py gives up at 2 s; tried-failed: none; next: nothing. took ~3 min (box 5)
+
+## HOVER-EXIT hover-tee.py loses the exit code (2026-12-27)
+- done: scripts/hover-tee.py ends with flush + `os._exit(rc)`; test.sh row h4b (stdin held open, child exits 7; old code: 134 abort). Reproduced 5/5 before the fix. took ~5 min (box 5)
+- why: at interpreter shutdown the daemon stdin thread holds the buffered stdin lock (`_enter_buffered_busy` abort). stdout is written with os.write, so only stderr needs a flush.
+- tried-failed: none. The 2026-12-26 SIGSEGV dumps are another bug (`python -I -`, crash in libpipewire via gi), not hover-tee.
+- next: nothing.

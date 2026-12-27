@@ -87,6 +87,9 @@ def main():
         s = line.decode(errors="replace").strip().rstrip(",").removeprefix(",")
         if len(s) > 1 and s[0] == "[" and s[-1] == "]":  # a status line (not the protocol's opening "[")
             tap(out + ".status.json", '{"v":1,"ts":%f,"output":%s,"config":%s,"status":%s}' % (time.time(), jstr(out), jstr(conf), s))
-    sys.exit(p.wait())
+    # no interpreter shutdown: it aborts (exit code lost) while pump_in is blocked reading stdin
+    rc = p.wait()
+    sys.stderr.flush()
+    os._exit(rc)
 
 main()
