@@ -24,23 +24,20 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 ## In flight
 
-Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
+Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: chore (push of the commits after e02c4c3; all reviewed: 62364c0, 4f016c1, 927419e, 5683849) (session 10; options: away ctx=300k agents=70 lane=10). After it nothing runs: SETUP-V77 waits for U-11, the backlog is empty. Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running: chore, push of the commits up to 4cbc5d5 (handed off 2026-12-27; check: `git ls-remote origin refs/heads/master` and `git status -sb`; next /roadmap: push what is still local; 62364c0, 4f016c1, 927419e, 5683849 are reviewed and accepted, the rest is roadmap text).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 3/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [x] CHIP-VOL2 (61bc361, cafeccf; built, reviewed, deployed; real try 927419e, 2026-12-27 16:13): hover, wheel and click on the DP-0 bar match the spec, the bar follows in about 0.2 s. Not tried with real events: a raising click from below normal, a fast scroll up, the muted state, the DP-2 bar (all but DP-2 covered by rows with the fake mixer).
-
-2. [x] GEN-COMPACT-ARGS (d2d847b, reviewed, 439 tests pass): `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
-
-3. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) done: 23 gaps in `tmp/setup-v77/gaps.md` (untracked): 15 wording and page changes, 8 about pushing; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold for (b): the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks. Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
+1. [ ] CHIP-HOVER-WORDS: easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
+- [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (request from claude_setup, which names a user decision of 2026-12-27, its U-67: commits reach master only after an agent that did not write them accepted them; also plainer wording and answer buttons in pages). Two steps: (a) done: 23 gaps in `tmp/setup-v77/gaps.md` (untracked): 15 wording and page changes, 8 about pushing; (b) apply it in `.claude/`, USER_TODO and add `; review=before` to the `Push policy:` line. hold: U-11 (the user's own word, because the policy line changes only on that and `/roadmap-init upgrade` applies what the user picks). Done when: check shows no gap, first `push-policy ready` output sent back → chore, `code-reviewer`.
 - [ ] Look/usability pass and Widget health (recurring): both triggers are true (new chip volume block, changed block scripts), but both ran 2026-12-25, at most once in 7 days. hold: date 2027-01-01 → bar-designer, chore.
 
 ### Background checks
