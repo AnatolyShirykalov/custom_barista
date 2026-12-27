@@ -26,23 +26,24 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): DEPLOY-HINT small-jobs (reused) → `CLAUDE.md`, `docs/working-agreements.md`, `.claude/agents/widget-builder.md`, `install.sh`; DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`; review of 1c9643b, 6b9864f, d42732f code-reviewer → read-only.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): DEPLOY-HINT small-jobs (reused) → `CLAUDE.md`, `docs/working-agreements.md`, `.claude/agents/widget-builder.md`, `install.sh`; DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 11/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 12/13 (short: the backlog is empty; new wishes from the user go first)
 
 1. [x] (bad5d76, test row in 495b330; deployed; review: accept) HOVER-EXIT [msg 20261227-073129-claude_setup-373d]: `scripts/hover-tee.py` aborts at exit when the bar holds stdin open after the status command ended, and the exit code is lost. Done when: a test row with stdin held open gets the child's exit code and no crash, tests green, deployed → widget-builder.
 2. [x] (495b330; review: fix, see items 10 and 11) DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
 3. [x] (no commit; findings in items 8 and 9) Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
 4. [x] (d4e80c6) Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
 5. [x] (no commit: nothing to fix) Dependency updates check (recurring, last 2026-12-11) → dep-updater.
-6. [ ] (built: 1c9643b, 6b9864f; agent review running) SETUP-73 [msg 20261226-165355-claude_setup-1a6c, 20261227-070805-claude_setup-10cb, 20261227-072826-claude_setup-755f]: roadmap setup v64 → v73, with the `wipe-list` line in `CLAUDE.md`, `review-by-agent` and the page look. After Docs freshness (same files) and with no other agent editing `.claude/`. Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
-7. [ ] (built: d42732f; agent review running) DEPS-NODE (with the v74 stamp: only user-level tools changed): drop `node` from the dependency lists (no script uses it): the Dependency updates row in `docs/ROADMAP.md` and the description in `.claude/agents/dep-updater.md`. After SETUP-73 (same files). Done when: `grep -rnw node` finds neither → small-jobs.
+6. [x] (1c9643b, 6b9864f; review: accept) SETUP-73 [msg 20261226-165355-claude_setup-1a6c, 20261227-070805-claude_setup-10cb, 20261227-072826-claude_setup-755f]: roadmap setup v64 → v73, with the `wipe-list` line in `CLAUDE.md`, `review-by-agent` and the page look. After Docs freshness (same files) and with no other agent editing `.claude/`. Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
+7. [x] (d42732f; review: accept) DEPS-NODE (with the v74 stamp: only user-level tools changed): drop `node` from the dependency lists (no script uses it): the Dependency updates row in `docs/ROADMAP.md` and the description in `.claude/agents/dep-updater.md`. After SETUP-73 (same files). Done when: `grep -rnw node` finds neither → small-jobs.
 8. [ ] (built and deployed: 759a98b; needs agent review) HOVER-LIVE: `scripts/hover-daemon.py:350,352`: runner and reboot tooltips keep the text of the first hover and are cut to 6 lines (spec 11). Done when: both are read fresh with up to 11 lines, `disk`/`io` freshness is tested, deployed → widget-builder.
 9. [ ] DISK2-T: `scripts/disk2.sh` answers in 2 s also when df ignores TERM; `scripts/disk-io.sh` shows an error when its state file is unwritable and checks the /tmp owner; `scripts/monitor-ddc.sh` failing detect backs off; tests for same device once, btrfs, 2 s limit. Findings: `docs/progress/recurring.md` 2026-12-27 → widget-builder.
 10. [ ] DEPLOY-HINT: `install.sh:50`, `CLAUDE.md:8`, `docs/working-agreements.md:25`, `.claude/agents/widget-builder.md:18` name a step that does not bring config edits to the bars. Done when: all name `./install.sh`, tests green → small-jobs.
 11. [ ] HOVER-EXIT2: `scripts/hover-tee.py:86,92` still aborts (exit 134) when stdout breaks or stderr is closed; plus the missing i7 rows in `scripts/test.sh` (just under and over 5 %, a too-big `max_value`). After DISK2-T (same `scripts/test.sh`). Done when: rows for each case, tests green, deployed → widget-builder.
+12. [ ] RESEARCHER-LINE: `.claude/agents/researcher.md:22` tells a read-only agent to write new items to the backlog; change to "into your report". After DEPLOY-HINT (same agent does it). Done when: the line says so → small-jobs.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
@@ -56,7 +57,7 @@ none
 
 ## Recurring checks
 
-A check is due when its "Runs when" cell is true (counted from "Last run") or it was never run (`recurring-cadence`; one agent each, dated note in `docs/progress/recurring.md`). Due checks run one at a time, oldest "Last run" first, a trigger check at most once in 7 days. Outside changes keep a calendar date, code review its rhythm (about every 3 feature tasks). After three runs in a row that found nothing, a check runs half as often: at every second trigger, or at twice its calendar interval; a finding resets this. Code review and every "at least every" limit are never halved. Cheap checks (under ~20K tokens each) due together may share one agent and one "Last run" date: Docs freshness + Backlog tidy.
+A check is due when its "Runs when" cell is true (counted from "Last run") or it was never run (`recurring-cadence`; one agent each, dated note in `docs/progress/recurring.md`). Due checks may run in parallel when they don't conflict (user, 2026-11-27), oldest "Last run" first, a trigger check at most once in 7 days. Outside changes keep a calendar date, code review its rhythm (about every 3 feature tasks). After three runs in a row that found nothing, a check runs half as often: at every second trigger, or at twice its calendar interval; a finding resets this. Code review and every "at least every" limit are never halved. Cheap checks (under ~20K tokens each) due together may share one agent and one "Last run" date: Docs freshness + Backlog tidy.
 
 | Check | Agent | Runs when | What | Last run |
 |---|---|---|---|---|
