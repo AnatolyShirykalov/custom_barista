@@ -42,6 +42,14 @@ python3 -c 'import Xlib' 2>/dev/null || warn "missing: python-xlib (hover toolti
 python3 -c 'import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk' 2>/dev/null || warn "missing: python-gobject with Gtk 3 (hover tooltips)"
 [ -e "$HOME/scripts/open_calender.sh" ] || warn "missing ~/scripts/open_calender.sh (click action of a bar block; not part of this repo, copy it from the original user)"
 
+# 2b. the "/" fill bar's max_value in config.toml is hard-coded (used + avail bytes of /): warn when it is over 5 % off.
+# INSTALL_DF: a file with `df -B1 --output=used,avail /` output instead of the real df (tests)
+mv=$(grep -o '\$used\.bar([^)]*max_value:[0-9]*' "$REPO/config.toml" 2>/dev/null | head -1 | grep -o '[0-9]*$' || true)
+sz=$({ if [ -n "${INSTALL_DF:-}" ]; then cat "$INSTALL_DF"; else timeout 5 df -B1 --output=used,avail /; fi 2>/dev/null || true; } | awk '$1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ {printf "%.0f", $1 + $2}')
+if [ -n "$mv" ] && [ -n "$sz" ] && (( sz > 0 && (mv > sz ? mv - sz : sz - mv) * 20 > sz )); then
+  warn "DISK2: $REPO/config.toml has max_value:$mv for the / fill bar, over 5 % off used + avail of /: set max_value:$sz and run scripts/gen-compact.sh"
+fi
+
 # 3. i3status-rs configs: tracked files refer to ~/projects/custom_barista, generate copies with this checkout
 CONFDIR=${XDG_CONFIG_HOME:-$HOME/.config}/custom_barista
 do_ mkdir -p "$CONFDIR"; do_ chmod 700 "$CONFDIR" # G2: holds gitlab-token, runner-projects; never readable by other users

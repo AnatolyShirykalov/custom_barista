@@ -125,6 +125,10 @@ printf '#!/bin/sh\nsleep 4\n' >"$gd/hsleep"; chmod +x "$gd/hsleep"
 { (sleep 4 | HOVER_DIR=$hd "$d/hover-tee.py" --output DP-0 -- "$gd/hsleep" >/dev/null 2>&1) & } 2>/dev/null; sleep 0.5
 hw=$(pgrep -f "[h]over-tee.py --output DP-0 -- $gd/hsleep"); kill -9 $hw; sleep 1
 pgrep -f "[ ]$gd/hsleep" >/dev/null && { echo "FAIL h4: child survived wrapper kill"; fail=$((fail+1)); pkill -f "[ ]$gd/hsleep"; } || pass=$((pass+1))
+# h4b (HOVER-EXIT): the status command ends while the bar still holds stdin open: its exit code, no abort at shutdown
+mkfifo "$gd/h.fifo"; exec 9<>"$gd/h.fifo"
+HOVER_DIR=$hd timeout 5 "$d/hover-tee.py" --output DP-0 -- sh -c 'exit 7' <"$gd/h.fifo" 9>&- >/dev/null 2>"$gd/h4b.err"; hrc=$?; exec 9>&-
+[ $hrc = 7 ] && ! grep -q 'Fatal Python error' "$gd/h4b.err" && pass=$((pass+1)) || { echo "FAIL h4b: stdin held open, exit $hrc (want 7) $(head -1 "$gd/h4b.err" | cut -c1-60)"; fail=$((fail+1)); }
 # h15: both states wrap both commands with the outputs of the template; HOVER=0 gives plain commands
 for st in rs off; do BARS_ENV=$gd/bars.env "$d/barsconf.sh" $st | grep status_command >"$gd/h15.$st"; done
 printf 'CONFDIR=/x/conf\nHOVER=0\n' >"$gd/bars0.env"; BARS_ENV=$gd/bars0.env "$d/barsconf.sh" rs | grep status_command >"$gd/h15.0"
@@ -197,6 +201,19 @@ printf '#!/bin/bash\ninput=$(cat)\n' >"$ih/.claude/bin/claude-statusline"; inst
 cp "$gd/isl" "$ih/.claude/bin/claude-statusline"; cp -r "$ir" "$gd/i r"; env -u XDG_CONFIG_HOME HOME=$ih "$gd/i r/install.sh" --no-restart >"$gd/inst.out" 2>&1
 [ ! -e "$ic" ] && grep -q 'has whitespace' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i4b: conf written for REPO with whitespace"; fail=$((fail+1)); }
 rm -rf "$gd/i r"; inst
+# i7: install.sh warns when the "/" fill bar's max_value is over 5 % off used + avail of / (fake df: INSTALL_DF)
+i7() { INSTALL_DF=$1 env -u XDG_CONFIG_HOME HOME=$ih "$ir/install.sh" --no-restart --dry-run >"$gd/inst.out" 2>&1; }
+sed -i 's/max_value:[0-9]*/max_value:1867000000000/' "$ir/config.toml"
+printf 'Used Avail\n1195012272128 672281620480\n' >"$gd/df_fit"; printf 'Used Avail\n1000000000000 3000000000000\n' >"$gd/df_off"
+i7 "$gd/df_fit"; irc=$?
+[ $irc = 0 ] && ! grep -q 'max_value' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i7: right max_value rc=$irc"; fail=$((fail+1)); }
+i7 "$gd/df_off"; irc=$?
+[ $irc = 0 ] && grep -qF "WARN: DISK2: $ir/config.toml has max_value:1867000000000 for the / fill bar" "$gd/inst.out" && grep -qF 'set max_value:4000000000000 ' "$gd/inst.out" \
+  && pass=$((pass+1)) || { echo "FAIL i7: wrong max_value not named rc=$irc"; fail=$((fail+1)); }
+for f in "$gd/nodf" "$t/disk2/df_bad"; do i7 "$f"; irc=$?
+  [ $irc = 0 ] && ! grep -q 'max_value' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i7: unusable df $f rc=$irc"; fail=$((fail+1)); }; done
+sed -i 's/,max_value:[0-9]*//' "$ir/config.toml"; i7 "$gd/df_off"; irc=$?
+[ $irc = 0 ] && ! grep -q 'max_value' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i7: missing max_value rc=$irc"; fail=$((fail+1)); }
 # i5: a Win+i binding outside our block (config.local) -> rc 1, clear message, files untouched; i6: BEGIN without END -> rc 1, file unchanged
 cp "$ih/.i3/config" "$gd/imain"; cp -L "$il" "$gd/il5"; cp "$ih/.i3/bars.conf" "$gd/bars5"; rm -f "$il"; cp "$gd/il5" "$il"
 sed -i '1i bindsym $mod+i exec true' "$il"; cp "$il" "$gd/il5b"; inst; irc=$?

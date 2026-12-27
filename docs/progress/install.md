@@ -27,3 +27,10 @@ install.sh step 3b now writes `~/.claude/statusline.d/10-custom_barista-rl-tap.c
 ## R2b small fixes (2026-12-11)
 
 i2c group check uses a bash pattern instead of a pipe (SC2337); step 3b warns and skips the conf when $REPO has whitespace; test.sh i4b gained 4 asserts (old marker warn, --dry-run writes nothing, no statusline.d support, whitespace REPO). Tests 285/0, deployed.
+
+## DISK2 size guard (2026-12-27)
+
+- done: install.sh step 2b warns when the `/` fill bar's `max_value` in config.toml is over 5 % off used + avail of `/` (message gives file, current and suggested value); `INSTALL_DF` fakes df; test.sh i7 rows (right, off, unusable df, missing max_value). test.sh 341/0. took ~4 min (box 5)
+- why: a warning in install.sh never fails tests or install on a disk of another size
+- tried-failed: i7 rows after i5/i6 got rc=1 (the leftover Win+i binding stops install.sh); moved before i5
+- next: none (real install.sh not run)
