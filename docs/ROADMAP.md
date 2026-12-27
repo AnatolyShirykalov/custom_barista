@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: chore, push of the commits up to 4cbc5d5 (handed off 2026-12-27; check: `git ls-remote origin refs/heads/master` and `git status -sb`; next /roadmap: push what is still local; 62364c0, 4f016c1, 927419e, 5683849 are reviewed and accepted, the rest is roadmap text).
+Running: none. Pushed: 4cbc5d5 → origin/master (2026-12-27 16:15); every code, design and notes commit up to it is reviewed. The wrapup commits after it (roadmap, to-do page, archive only) are local, because the push policy allows one push per 10 min; next /roadmap: push them first → chore.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
