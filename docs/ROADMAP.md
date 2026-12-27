@@ -26,14 +26,16 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: code-reviewer (CHIP-VOL2 code, 61bc361) → read-only; started 2026-12-27 15:19, session 10 (options: away ctx=300k agents=70 lane=10). bar-designer accepted the look and wording (36f8266, that review text itself still needs a short review). After the code review accepts: one real wheel notch, click and hover while the user is idle → `chore`, then tick, then push (61bc361 and later are not pushed).
+Running: widget-builder (CHIP-VOL2 review fixes: guard rows, late event, hover wording) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`, deploys; started 2026-12-27 15:25, session 10 (options: away ctx=300k agents=70 lane=10). Design review accepted (36f8266); code review of 61bc361: two fixes (medium: no row for the absolute-difference rule; low: a late event lets the next raise count too early). Next: `code-reviewer` on the fix commit and 36f8266, one real wheel notch, click and hover while the user is idle → `chore`, tick, push (nothing since 9e7ad51 is pushed).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 2/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
 1. [ ] CHIP-VOL2 (61bc361, deployed; needs review and one real wheel notch, click and hover; with the user's change of 2026-12-27: the bar shows 0-100 like brightness and contrast, dB only in the tooltip): left click raises the level by at most 12 dB per click; clearer hover text, no scroll/click offer in the error popup (`docs/design/CHIP-VOL/review.md`); the scroll guard fails quiet when it can't store the time and takes the time before the lock; stricter rows. Done when: spec, script and rows agree, tests green, deployed, agent review accepted; a real wheel notch, click and hover on a bar were tried once (user idle, or the user says it works) → widget-builder.
+
+2. [ ] GEN-COMPACT-ARGS: `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
