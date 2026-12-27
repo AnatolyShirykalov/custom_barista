@@ -122,9 +122,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - tried-failed: none in the script; the first mutation harness had a syntax error and was fixed.
 - next: code-reviewer on this commit; wheel, click and popup on a real bar not tried.
 
-### 2026-12-27 15:40 real try on DP-0: not started, level was not 75
+### 2026-12-27 real try on DP-0: nothing sent yet, user active
 
-- done: read only, no pointer or wheel event sent, level not changed. Raw level at the start 79 (bar number 91, -6 dB, switch on), not 75; the brief says stop then. `$XDG_RUNTIME_DIR/custom_barista/chip-vol.lock` holds 15:37:07 as the last up notch or raising click; last X input about 15:37:33 (idle 188 s at 15:40:41). So probably one real up notch at the bar by the user (79 = 75 + one notch); not proven. took ~3 min (box 8).
-- why: 79 may be the user's choice, so it was not set back.
+- done: two attempts, no pointer, wheel or click event sent, level not changed. First (15:40): raw level 79 (bar number 91, -6 dB, on) instead of the 75 the brief asked for. Second: the coordinator set 79 as start value and ceiling; X idle was 46 s, under the 120 s limit. Both bars showed yellow ` 91` and no error block at 15:40. took ~6 min (box 8 + 8).
+- why: the script's guard file (`$XDG_RUNTIME_DIR/custom_barista/chip-vol.lock`) holds 15:37:07 as the last raise and the last X input was about 15:37:33, so 79 is probably one real up notch by the user; not proven.
 - tried-failed: none
-- next: ask the user whether 79 is wanted; once the level is 75 and X is idle for 120 s, do all six steps (hover, notch down, up, down + click, up at 75, final state).
+- next: with the user away over 120 s, run `python3 tmp/chip-vol/try.py` (untracked, itself not yet run past the idle check): it checks level 79 and idle time first, does hover, down, up, click, click, up, stops on a moved pointer or an unexpected level, puts level and pointer back, saves pictures beside itself.
