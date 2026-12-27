@@ -1,4 +1,4 @@
-<!-- roadmap-init v76 -->
+<!-- roadmap-init v77 -->
 # Roadmap and session handoff
 
 **Read this first when starting a new Claude Code session.** It lists what is in flight, the next lane target + 3 items and which decisions are still open; it stays small (≤ ~8 KB). Later items live in `docs/BACKLOG.md` (not read at session start), finished items in `docs/roadmap-archive/`. The main session edits this file right away when a work item starts or finishes.
@@ -27,7 +27,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: `chore` (SETUP-V77, 17:58) → `.claude/commands/roadmap.md`, `.claude/agents/*.md`, `docs/USER_TODO.html` (top comment, style, script), `docs/working-agreements.md`; `widget-builder` (CHIP-HOVER-WORDS, 17:58) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`. Options: away ctx=300k agents=70 (2 started) lane=10.
+Running: `code-reviewer` (SETUP-V77 5e6a457, 013f5ad and the roadmap commits since 4cbc5d5) → read-only; `widget-builder` (CHIP-HOVER-WORDS, 17:58) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`. Options: away ctx=300k agents=70 (3 started) lane=10.
 Pushed: 4cbc5d5 → origin/master (2026-12-27 16:15). The local commits after it go up in one push after both items are reviewed, because the push policy allows one push per 10 min.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
