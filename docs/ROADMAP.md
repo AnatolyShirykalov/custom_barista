@@ -26,14 +26,14 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: chore (reused; CHIP-VOL2 real try, started 2026-12-27 16:09) → live DP-0 bar, `docs/progress/widgets.md` (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed; after it 62364c0 and 4f016c1 (decision page) are accepted, not pushed. Next: review the try's note, tick CHIP-VOL2, push. Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running: code-reviewer (reused; the real-try note 927419e) → read-only (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed; after it 62364c0 and 4f016c1 (decision page) are accepted, not pushed. Next: push after that review. Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
 Queue: 3/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [ ] CHIP-VOL2 (61bc361, cafeccf; built, reviewed, deployed): only the real try is left: hover, wheel and click once on the DP-0 bar. The chip level is raw 79 (bar 91) since 2026-12-27 15:37:07, probably the user's own wheel notch; leave it and end the try there. hold: the user idle for 120 s (see Background checks). Done when: `tmp/chip-vol/try.py` (untracked, six steps) ran and matches the spec, or the user says it works → chore.
+1. [x] CHIP-VOL2 (61bc361, cafeccf; built, reviewed, deployed; real try 927419e, 2026-12-27 16:13): hover, wheel and click on the DP-0 bar match the spec, the bar follows in about 0.2 s. Not tried with real events: a raising click from below normal, a fast scroll up, the muted state, the DP-2 bar (all but DP-2 covered by rows with the fake mixer).
 
 2. [x] GEN-COMPACT-ARGS (d2d847b, reviewed, 439 tests pass): `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
 
