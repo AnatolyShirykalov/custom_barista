@@ -27,8 +27,8 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 11, 2026-12-27): setup v77 with review before master; plainer last line in the chip hover text, live on both bars. Session 10: chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: none. Options: away ctx=300k agents=70 (8 started) lane=10.
-Pushed: e6948ed → origin/master (2026-12-27 18:07), every commit up to it accepted. The roadmap commit after it is local and docs-only: the next push item accepts and pushes it.
+Running: none; the push of the docs-only commits after e6948ed waits for the 10 min limit (free from 18:18) → `chore`. Options: away ctx=300k agents=70 (9 started) lane=10.
+Pushed: e6948ed → origin/master (2026-12-27 18:07), every commit up to it accepted. The commits after it (this file, `docs/working-agreements.md`) are docs-only: the push item accepts and pushes them.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -38,6 +38,7 @@ Backlog 2026-12-27: 0 free, 0 held
 1. [x] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (user 2026-12-27: both, enforced review before master and the wording and page changes). Gap list: `tmp/setup-v77/gaps.md` (untracked); P1 and W1 (this file) done, the rest (P2-P8, W2-W15) by the agent. Done when: `/roadmap-init check` items all present, version stamps v77, review accepted (5e6a457, 013f5ad: yes; follow-up 1a6eb24 is reviewed together with CHIP-HOVER-WORDS), first `push-policy ready` output sent back to claude_setup → chore, `code-reviewer`.
 2. [x] CHIP-HOVER-WORDS (built 1897a81, 8d55302; DP-2 try left out, user active): easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
 3. [x] PUSH (e6948ed) after items 1 and 2 are reviewed: record the verdicts, full suite on the accepted hash, push it. Done when: `git ls-remote origin master` shows the hash → chore.
+4. [x] SAY-DONE-RULE (c609464) [msg 20261227-180726-claude_setup-fc1b]: add the v77 agreement `say-what-was-done` to `docs/working-agreements.md` (part of SETUP-V77 Q2, missed by its gap list). Done when: the agreement is there in the file's own format, file under 150 lines, accepted and pushed → small-jobs, `chore` (push item).
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
