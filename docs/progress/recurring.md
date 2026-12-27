@@ -314,3 +314,15 @@ Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-revi
 - **why**: minimal edits, no user rule changed in meaning.
 - **tried-failed**: none.
 - **next**: main session merges this note into docs/progress/recurring.md; rule tension settled by the /roadmap ranking line (new asks first, a waited-on one keeps its place). "Last run" text: 2026-12-27.
+
+## 2026-12-27 Dependency updates
+- **done**: i3status-rust 0.40.1-2 installed = Arch extra 0.40.1-2 = latest upstream release v0.40.1 (2026-11-08). No newer changelog, so no breaking keys; config.toml and compact.toml unchanged, no commit, no deploy. took ~4 min (box 5)
+- Pending upgrades (`pacman -Qu`, `checkupdates`): none for i3status-rust or the listed script deps. Only related one: nvidia-open 620.85.02-4 -> 620.85.02-8 (kernel module, pkgrel only; nvidia-utils not listed). Not run; it comes with the usual `sudo pacman -Syu`.
+- Deps: jq, xclip, yad, nvidia-smi, xdotool, node, ddcutil 3.0.2, flock present (`command -v`). `node` has no match in config.toml, scripts/*.{sh,py}, scripts/hover, install.sh: it could be dropped from the row's dep list.
+- Formats: nvidia-smi csv still "39.90, 735" (float temperature, handled by scripts/gpu.sh; cf. testdata/gpu_ok). `ddcutil detect` cache matches testdata/ddc/detect.txt layout; DP-0 state holds parsed brightness/contrast with read_err=0.
+- Tests: first run pass=335 fail=6 (disk i7 rows, another agent's edits in flight); re-run pass=341 fail=0. Smoke of config.toml: 0 lines with ERR/not found/error.
+- Issue 2351: open, 0 comments, empty timeline (no linked PR), last update 2026-12-01; body names no cause. Unreleased master (v0.40.1...master) has no nvidia_gpu fix in its commit titles. The user's to-do (post the comment) still stands.
+- **why**: read-only survey; nothing installed is broken.
+- **tried-failed**: `sleep 60` before the re-run was blocked by the poll guard; re-ran without the wait.
+- **next**: next check after the usual interval; on a release newer than v0.40.1, check whether nvidia_gpu parses floats and scripts/gpu.sh can be retired.
+- Not checked: compact.toml smoke, live xclip/yad/xdotool behaviour, a fresh `ddcutil getvcp`.

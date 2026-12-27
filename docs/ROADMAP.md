@@ -26,18 +26,19 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-EXIT widget-builder → `scripts/hover-tee.py`, `scripts/test.sh` lines 111-135; Code review code-reviewer → read-only; SETUP-73 agent-curator (started 14:10) → `.claude/`, `CLAUDE.md`, `docs/working-agreements.md`, `docs/BACKLOG.md` head, `docs/USER_TODO.html`, this file's rules and recurring table; Dependency updates dep-updater → `config.toml` only if a key broke.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): HOVER-EXIT widget-builder → `scripts/hover-tee.py`, `scripts/test.sh` lines 111-135; Code review code-reviewer → read-only; SETUP-73 agent-curator (started 14:10) → `.claude/`, `CLAUDE.md`, `docs/working-agreements.md`, `docs/BACKLOG.md` head, `docs/USER_TODO.html`, this file's rules and recurring table.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 6/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 7/13 (short: the backlog is empty; new wishes from the user go first)
 
 1. [ ] HOVER-EXIT [msg 20261227-073129-claude_setup-373d]: `scripts/hover-tee.py` aborts at exit when the bar holds stdin open after the status command ended, and the exit code is lost. Done when: a test row with stdin held open gets the child's exit code and no crash, tests green, deployed → widget-builder.
 2. [x] (495b330; agent review pending, one brief with HOVER-EXIT and d4e80c6) DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
 3. [ ] Code review + docs check (recurring, last 2026-12-11): commits 156e063..HEAD, first `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/gen-compact.sh` → code-reviewer.
 4. [x] (d4e80c6) Docs freshness check (recurring, last 2026-12-11), includes the new disk blocks in `CLAUDE.md` and the rules `intake-not-start`, `challenge-ideas`, `rule-change-sweep` → chore.
-5. [ ] Dependency updates check (recurring, last 2026-12-11) → dep-updater.
+5. [x] (no commit: nothing to fix) Dependency updates check (recurring, last 2026-12-11) → dep-updater.
 6. [ ] SETUP-73 [msg 20261226-165355-claude_setup-1a6c, 20261227-070805-claude_setup-10cb, 20261227-072826-claude_setup-755f]: roadmap setup v64 → v73, with the `wipe-list` line in `CLAUDE.md`, `review-by-agent` and the page look. After Docs freshness (same files) and with no other agent editing `.claude/`. Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
+7. [ ] DEPS-NODE: drop `node` from the dependency lists (no script uses it): the Dependency updates row in `docs/ROADMAP.md` and the description in `.claude/agents/dep-updater.md`. After SETUP-73 (same files). Done when: `grep -rnw node` finds neither → small-jobs.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
@@ -60,7 +61,7 @@ After about every 3 feature tasks, run the check with the oldest last-run date (
 | Git hygiene | `repo-janitor` | anything tracked that shouldn't be (build output, logs, dumps, caches, large binaries, local config, secrets); `.gitignore` gaps; safe `git rm --cached` | 2026-12-25 |
 | Backlog tidy | `chore` | monthly: over 80 open items (`grep -c '\[ \]'`), run `backlog-merger` first (unites connected items, ≤ 25 groups, at most every 14 days); then drop or merge stale, superseded or duplicate backlog items, list decision questions open for more than 14 days (ask again in one line, write an assumption, or drop), check each still has an agent and a done condition; never touch the roadmap's queue | 2026-12-25 |
 | Docs freshness | `chore` | `CLAUDE.md` and `docs/working-agreements.md` still match the code and setup; agreements file under 150 lines (reasons and history to its `-history.md` file, contradicting lines merged into one; two of my own rules in conflict: ask me in one line); `/roadmap` command at most 2,100 words; USER_TODO page: no status words ("now", "running", "agents will", "agents are") outside the top comment, and every decision page linked from the "Decide" section; for each agreement dated since the last run, run `~/.claude/bin/rule-sweep` with its old-rule words and fix or queue every hit; `~/.claude/bin/user-todo-caps docs/USER_TODO.html --check` passes (over a cap: move the oldest optional items to the backlog file, rewrite long items, and name the moved U-codes in the report; lists h3_without_opener, note_without_why, checked_missing, checked_over_7d: rewrite or re-check the item and stamp it with roadmap-todo checked, or delete it) | 2026-12-27 |
-| Dependency updates | `dep-updater` | i3status-rs installed vs latest release, changelog breaking config changes grep'd in config.toml/scripts, script deps (jq, xclip, yad, nvidia-smi, xdotool, node) present and formats unchanged; fix keys, backlog the rest | 2026-12-11 |
+| Dependency updates | `dep-updater` | i3status-rs installed vs latest release, changelog breaking config changes grep'd in config.toml/scripts, script deps (jq, xclip, yad, nvidia-smi, xdotool, node) present and formats unchanged; fix keys, backlog the rest | 2026-12-27 |
 | Look/usability pass | `bar-designer` | screenshot the bar; clarity, colors, stable widths, glyphs render; findings → backlog | 2026-12-25 |
 | Widget health | `chore` | every block shows real data on this machine: `bash scripts/test.sh`, smoke `(sleep 6) \| timeout 6 i3status-rs $PWD/config.toml` (and compact.toml), grep `ERR`/`not found`/`error`; after system upgrades check nvidia-smi, hwmon, pulse, sysfs formats; failures → backlog for `widget-builder` | 2026-12-25 |
 | Code review + docs | `code-reviewer` | review diffs since last run; README block list and CLAUDE.md match the code | 2026-12-11 |
