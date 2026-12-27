@@ -27,20 +27,21 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 10, 2026-12-27): chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: `code-reviewer` (SETUP-V77 5e6a457, 013f5ad and the roadmap commits since 4cbc5d5) → read-only; `widget-builder` (CHIP-HOVER-WORDS, 17:58) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`. Options: away ctx=300k agents=70 (3 started) lane=10.
-Pushed: 4cbc5d5 → origin/master (2026-12-27 16:15). The local commits after it go up in one push after both items are reviewed, because the push policy allows one push per 10 min.
+Running: `code-reviewer` (1897a81, 8d55302, 1a6eb24 and this roadmap commit) → read-only; then `chore` pushes. Options: away ctx=300k agents=70 (5 started) lane=10.
+Pushed: 4cbc5d5 → origin/master (2026-12-27 16:16). The local commits after it go up in one push after both items are reviewed, because the push policy allows one push per 10 min.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 3/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [ ] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (user 2026-12-27: both, enforced review before master and the wording and page changes). Gap list: `tmp/setup-v77/gaps.md` (untracked); P1 and W1 (this file) done, the rest (P2-P8, W2-W15) by the agent. Done when: `/roadmap-init check` items all present, version stamps v77, review accepted, first `push-policy ready` output sent back to claude_setup → chore, `code-reviewer`.
-2. [ ] CHIP-HOVER-WORDS: easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
+1. [x] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (user 2026-12-27: both, enforced review before master and the wording and page changes). Gap list: `tmp/setup-v77/gaps.md` (untracked); P1 and W1 (this file) done, the rest (P2-P8, W2-W15) by the agent. Done when: `/roadmap-init check` items all present, version stamps v77, review accepted (5e6a457, 013f5ad: yes; follow-up 1a6eb24 is reviewed together with CHIP-HOVER-WORDS), first `push-policy ready` output sent back to claude_setup → chore, `code-reviewer`.
+2. [x] CHIP-HOVER-WORDS (built 1897a81, 8d55302; DP-2 try left out, user active): easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
 3. [ ] PUSH after items 1 and 2 are reviewed: record the verdicts, full suite on the accepted hash, push it. Done when: `git ls-remote origin master` shows the hash → chore.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
+- [ ] CHIP-TRY-DP2: hover, wheel and click of the chip block once on the DP-2 bar with `tmp/chip-vol/try-dp2.py` (ready, starts only at raw level 75, never above it; bar position and window ids go stale at a bar restart). hold: user idle 120 s → widget-builder.
 - [ ] Look/usability pass and Widget health (recurring): both triggers are true (new chip volume block, changed block scripts), but both ran 2026-12-25, at most once in 7 days. hold: date 2027-01-01 → bar-designer, chore.
 
 ### Background checks
