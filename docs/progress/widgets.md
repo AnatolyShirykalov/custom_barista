@@ -121,3 +121,10 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: the kept time is always under 1 s ahead, so after a clock set back the guard is shut for 2 s at most; a bigger jump back counts as long ago. Mutations on a copy, chip rows only: signed difference fails c25 (far); a future time always allowed fails c25 (0.5 s), c26, c27; keep-newer removed fails c26; any future time kept fails c25 (far); read-back removed fails c22; 1 s rule removed fails c9, c10, c19-c21, c23, c26; hover wording removed fails c17.
 - tried-failed: none in the script; the first mutation harness had a syntax error and was fixed.
 - next: code-reviewer on this commit; wheel, click and popup on a real bar not tried.
+
+### 2026-12-27 15:40 real try on DP-0: not started, level was not 75
+
+- done: read only, no pointer or wheel event sent, level not changed. Raw level at the start 79 (bar number 91, -6 dB, switch on), not 75; the brief says stop then. `$XDG_RUNTIME_DIR/custom_barista/chip-vol.lock` holds 15:37:07 as the last up notch or raising click; last X input about 15:37:33 (idle 188 s at 15:40:41). So probably one real up notch at the bar by the user (79 = 75 + one notch); not proven. took ~3 min (box 8).
+- why: 79 may be the user's choice, so it was not set back.
+- tried-failed: none
+- next: ask the user whether 79 is wanted; once the level is 75 and X is idle for 120 s, do all six steps (hover, notch down, up, down + click, up at 75, final state).
