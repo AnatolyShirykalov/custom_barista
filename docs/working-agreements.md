@@ -32,11 +32,12 @@ Top: hard diagnosis, second try after a failed fix, specs many items build on (m
 **Why:** set up with /roadmap-init.
 **How to apply:** state the tier in one line before each judgement item.
 
-## Recurring checks (`recurring-checks`, workflow; 2026-11-17)
-*After about every 3 tasks run the recurring check with the oldest date.*
+## Recurring checks (`recurring-checks`, workflow; 2026-11-17, changed 2026-12-27 with roadmap-init v73: default, not asked)
+*A check runs when its "Runs when" cell is true, oldest "Last run" first, a trigger check at most once in 7 days; code review keeps its rhythm (about every 3 feature tasks); after three empty runs a check runs half as often (never code review or an "at least every" limit).*
 Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs freshness, Dependency updates, Look/usability pass, Widget health, Code review + docs.
-**Why:** user chose all four optional checks at setup.
+**Why:** user chose all four optional checks at setup; the triggers (`recurring-cadence`) come from `/home/anatoly/projects/claude_setup/docs/working-agreements.md`.
 **How to apply:** table in `docs/ROADMAP.md`, log in `docs/progress/recurring.md`.
+Earlier rule (2026-11-17): after about every 3 tasks the check with the oldest date.
 
 ## Decision pages open in the browser (2026-11-17)
 *When a decision page (`docs/design/<code>/questions.html`) is ready, open it automatically with `xdg-open <path>` (detached) before asking.*
@@ -108,9 +109,27 @@ Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs fres
 **Why:** so no file contradicts it (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
 **How to apply:** run `~/.claude/bin/rule-sweep <old-rule words>`, fix every hit here, queue skill-template, pack and other-project changes as one item, name the files changed; done when no hit states the old rule.
 
+## Every agent commit is reviewed by an agent (`review-by-agent`, workflow; 2026-12-27, default, not asked here)
+*A commit is reviewed by an agent that did not write it, never by the main session, which reads the changed-file list, the check and the verdict, then ticks.*
+**Why:** user 2026-12-27 in claude_setup: "everything should go through an agentic review, it just shouldn't be the main agent who reviews" (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+**How to apply:** `code-reviewer` for code, `bar-designer` in review mode for specs; small commits share a brief; first report line `verdict: accept` or `verdict: fix <numbers>`. A commit without a verdict stays unticked. [[specialists]]
+
+## No wipe without a list (`wipe-list`, safety; 2026-12-27, default, not asked here)
+*Before anything of the user's is deleted, dropped or overwritten (files, folders, disks, databases, tables, typed text, generated cards the user worked on): show the list of what is in it first, keep a copy for 14 days, and say where it lies and when it may go. Not a general backup duty; build output, caches and temp files that can be regenerated are exempt.*
+**Why:** user 2026-12-11: "loosing data is the greatest sin possible we can do by the way" (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+**How to apply:** a to-do with a wipe command holds the list in the same item (`class="wipe-list"`), else `user-todo-caps` refuses it.
+
+## Used before done, pretty pages, one number for a top goal (`done-used`, `pretty-pages`, `goal-number`; 2026-12-27, default, not asked here)
+*`done-used`: "built" = tests pass; what the user can see or use, and any script or hook, is done only when an agent ran the real program on real data and says what it saw (here: the live bar).*
+*`pretty-pages`: every page the user opens has the shared look (`~/.claude/bin/page-look apply FILE`, then `check`). `goal-number`: a top goal the user names gets a `Goal:` line with one number; none is set here.*
+**Why:** the user's rules in claude_setup, copied by roadmap-init v66-v68 (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
+
 ## Setup upgrades (`setup-upgrades`, setup; 2026-12-25)
 *Template rules this project does not take; `/roadmap-init check` does not offer them again. User 2026-12-25: "upgrade apply all recommended".*
 - 2026-12-25 v64 docs/USER_TODO.html, .claude/commands/wrapup.md: kept "done items move to Done with the date" (`user-todo`) over the template's "delete done items".
 - 2026-12-25 v64 .claude/commands/roadmap.md: kept "deploy without confirmation, builders deploy their own item" (`deploy-freely`) over the template's "a deploy is an agent item like a push".
-- 2026-12-25 v64 .claude/commands/roadmap.md: theme video steps left out while `docs/videos/config.json` is missing.
 - 2026-12-25 v64 docs/USER_TODO.html: test device stays off (the bar runs on this PC only).
+- 2026-12-27 v73 .claude/commands/roadmap.md: kept "one I already wait on keeps its place" (2026-11-18) and "after `/wrapup` always only queue" (2026-11-18), which the template no longer states (default, not asked).
+- 2026-12-27 v73 .claude/commands/wrapup.md, docs/USER_TODO.html: kept the Done list (`user-todo`) again (default, not asked).
+- 2026-12-27 v73 .claude/commands/roadmap.md: kept `deploy-freely` over "A deploy likewise" (a deploy as an agent item like a push) (default, not asked).
+- 2026-12-27 v73 .claude/agents/code-reviewer.md: kept "returns findings in its report, the main session writes the note" over the template's "writes the report note" (it has no write tools; default, not asked).

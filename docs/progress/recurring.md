@@ -326,3 +326,16 @@ Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-revi
 - **tried-failed**: `sleep 60` before the re-run was blocked by the poll guard; re-ran without the wait.
 - **next**: next check after the usual interval; on a release newer than v0.40.1, check whether nvidia_gpu parses floats and scripts/gpu.sh can be retired.
 - Not checked: compact.toml smoke, live xclip/yad/xdotool behaviour, a fresh `ddcutil getvcp`.
+
+## 2026-12-27 SETUP-73: roadmap setup v64 → v73 (agent-curator; an upgrade, not a full roster check)
+
+- **done** (took ~4 min, box 10):
+  - `.claude/commands/roadmap.md`, `.claude/commands/wrapup.md`: text of the v73 templates (review by an agent, "used" before "done", goal questions as text, `Goal:` line, videos only on request, recurring checks by trigger). `/roadmap` is 2,070 words (limit 2,100).
+  - `.claude/agents/*.md`: test runs keep their exit code, `git add` for new files, `pretty-pages`; heavy-run line with memory cap (chore, code-reviewer, researcher, small-jobs, bar-designer, dep-updater, widget-builder); `done-used` (chore, small-jobs, widget-builder, dep-updater); verdict line (code-reviewer, bar-designer); context-auditor counts `tool_use` blocks. lane-filler and source-collector: stamp only.
+  - `CLAUDE.md`: `wipe-list` line, recurring checks by trigger, quiet test run with exit code.
+  - `docs/ROADMAP.md`: head, "How we work", "Runs when" column (dates unchanged). `docs/BACKLOG.md`: head.
+  - `docs/USER_TODO.html`: comment rules `phone-qr` and `wipe-list`, library line, page look (CSS).
+  - `docs/working-agreements.md`: `review-by-agent`, `wipe-list`, `done-used`, `pretty-pages`, `goal-number`; `recurring-checks` changed, its earlier rule kept.
+- **why**: kept over the template (listed in `setup-upgrades`): a waited-on request keeps its place, after `/wrapup` only queue, the Done list, deploy freely, code-reviewer writes no files. The triggers of the four project rows are my choice. Specs go to `bar-designer`, everything else to `code-reviewer`: a bar-look designer is no judge of rule texts.
+- **tried-failed**: none.
+- **next**: left to the user: test device (off), a `Goal:` line (none set), other layout (unchanged). User-level tools in `~/.claude/bin` equal their templates. Agent and command changes load in the next session. This commit needs a review by `code-reviewer`.
