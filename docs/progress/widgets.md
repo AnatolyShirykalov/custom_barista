@@ -122,9 +122,20 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - tried-failed: none in the script; the first mutation harness had a syntax error and was fixed.
 - next: code-reviewer on this commit; wheel, click and popup on a real bar not tried.
 
-### 2026-12-27 real try on DP-0: nothing sent yet, user active
+### 2026-12-27 16:13 real try on DP-0: works, all six steps as in the spec
 
-- done: two attempts, no pointer, wheel or click event sent, level not changed. First (15:40): raw level 79 (bar number 91, -6 dB, on) instead of the 75 the brief asked for. Second: the coordinator set 79 as start value and ceiling; X idle was 46 s, under the 120 s limit. Both bars showed yellow ` 91` and no error block at 15:40. took ~6 min (box 8 + 8).
-- why: the script's guard file (`$XDG_RUNTIME_DIR/custom_barista/chip-vol.lock`) holds 15:37:07 as the last raise and the last X input was about 15:37:33, so 79 is probably one real up notch by the user; not proven.
-- tried-failed: none
-- next: with the user away over 120 s, run `python3 tmp/chip-vol/try.py` (untracked, itself not yet run past the idle check): it checks level 79 and idle time first, does hover, down, up, click, click, up, stops on a moved pointer or an unexpected level, puts level and pointer back, saves pictures beside itself.
+- done: real xdotool events on the block, start value and ceiling raw 79 (the level found; probably one notch by the user at 15:37, not proven). Level delay / bar delay in s, one run:
+
+| step | raw level | bar DP-0 | level / bar follows |
+|---|---|---|---|
+| 1 hover (shot after 2.5 s) | 79 | popup with all 6 lines, none wrapped, `Now 91 of 100 (-6 dB), on.` | - |
+| 2 notch down | 79 -> 75 | grey 86 | 0.11 / 0.26 |
+| 3 notch up | 75 -> 79 | yellow 91 | 0.11 / 0.21 |
+| 4 left click | 79 -> 75 | grey 86 | 0.10 / 0.21 |
+| 5 left click at 75 | 75 | grey 86 | no change |
+| 6 notch up | 75 -> 79 | yellow 91 | 0.11 / 0.20 |
+
+  End: raw 79, switch on, pointer back, both bars yellow 91 without an error block. One xdotool notch = one step. took ~14 min over all attempts (box 21).
+- why: the user's 79 was kept, so the raising click from below 75 and the fast-scroll guard were not tried with real events (tests c9, c10, c13, c18-c20 cover them with the fake amixer).
+- tried-failed: 15:40 level not 75, then user active (46 s idle): nothing sent. 16:09 the script's x position was wrong: pointer and one notch down landed on the date block (no wheel action there), level stayed 79; position corrected to x 5910, run again after 120 s idle.
+- next: none for the real try; `tmp/chip-vol/try.py` (untracked) repeats it while the level is 79.
