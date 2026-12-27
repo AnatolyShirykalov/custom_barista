@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): RESEARCHER-LINE small-jobs (reused) → `.claude/agents/researcher.md`; DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): DISK2-T widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/monitor-ddc.sh`, `scripts/test.sh`.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -43,7 +43,7 @@ Queue: 12/13 (short: the backlog is empty; new wishes from the user go first)
 9. [ ] DISK2-T: `scripts/disk2.sh` answers in 2 s also when df ignores TERM; `scripts/disk-io.sh` shows an error when its state file is unwritable and checks the /tmp owner; `scripts/monitor-ddc.sh` failing detect backs off; tests for same device once, btrfs, 2 s limit. Findings: `docs/progress/recurring.md` 2026-12-27 → widget-builder.
 10. [ ] (built: 7e40716; needs agent review) DEPLOY-HINT: `install.sh:50`, `CLAUDE.md:8`, `docs/working-agreements.md:25`, `.claude/agents/widget-builder.md:18` name a step that does not bring config edits to the bars. Done when: all name `./install.sh`, tests green → small-jobs.
 11. [ ] HOVER-EXIT2: `scripts/hover-tee.py:86,92` still aborts (exit 134) when stdout breaks or stderr is closed; plus the missing i7 rows in `scripts/test.sh` (just under and over 5 %, a too-big `max_value`). After DISK2-T (same `scripts/test.sh`). Done when: rows for each case, tests green, deployed → widget-builder.
-12. [ ] RESEARCHER-LINE: `.claude/agents/researcher.md:22` tells a read-only agent to write new items to the backlog; change to "into your report". After DEPLOY-HINT (same agent does it). Done when: the line says so → small-jobs.
+12. [ ] (built: 8bbbfda; needs agent review) RESEARCHER-LINE: `.claude/agents/researcher.md:22` tells a read-only agent to write new items to the backlog; change to "into your report". After DEPLOY-HINT (same agent does it). Done when: the line says so → small-jobs.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
