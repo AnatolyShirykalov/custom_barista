@@ -54,3 +54,8 @@ used: two screenshots of both live bars, 19 s apart, real level 75: grey amplifi
 Optional, not a fix: the hover text does not say that a raising click counts only once a second, so a quick second click seems dead. If the line is touched again: `Left click: to 86 (19 up at most, once a second), unmute.`, with the "If low" advice on its own line.
 
 Not checked: wheel, click and the hover popup window on the real bars (user may be at the machine); yellow and red on the real bars.
+
+**Hover text of cafeccf (2026-12-27): accept.** The "Optional" point above is done.
+- Clear and short: one idea per line, and "once a second" explains a click that seems dead. It matches spec 9, 12 and 16; in the fake, clicks from raw 7 at 0, 0.2 and 1.3 s give 23, 23, 39.
+- Fit: 6 lines, the limit `scripts/test.sh` sets for a hover text (3 on error). The daemon's popup style in a private Xvfb gives 867 x 164 px for normal and low, 889 x 164 muted, 867 x 92 error; nothing wraps, and it fits both monitors. A further line would break the limit.
+- Optional, same line count: `If low: lower normal volume first.` now stands alone and is terse. `If the level is low, turn the normal volume down before raising it.` is easier for a newcomer.
