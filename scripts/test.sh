@@ -519,8 +519,8 @@ cv_set() { echo "$1" >$cv/level; echo "${2:-on}" >$cv/switch; rm -rf $cv/state; 
 cv_is() { [ "$(cat $cv/level) $(cat $cv/switch)" = "$2" ] && pass=$((pass+1)) || miss "$1" "$(cat $cv/level) $(cat $cv/switch), want $2"; }
 amp=$'\U000F0030'; lens=
 cv_row() { local o; o=$(chip); check $1 "$o" "$amp $2" $3; lens+="$(len "$o") "; }   # c6 collects the widths
-cv_set 75; cv_row c1 " -9" Info
-for r in 74:-10 "76: -8" 7:-60 0:-65 "87:  0"; do cv_set ${r%%:*}; cv_row c2 "${r#*:}" Warning; done
+cv_set 75; cv_row c1 " 86" Info
+for r in "74: 85" "76: 87" "7:  8" "0:  0" 87:100; do cv_set ${r%%:*}; cv_row c2 "${r#*:}" Warning; done
 cv_set 75 off; cv_row c3 MUT Warning
 for m in fail rubbish sleep; do cv_set 75; t0=$(date +%s); CHIP_MODE=$m cv_row c4-$m ERR Critical
   [ $(($(date +%s)-t0)) -le 3 ] && pass=$((pass+1)) || miss c4-$m slow; done
@@ -539,13 +539,29 @@ cv_set 75; mkdir -p $cv/state; echo 1 >$cv/state/chip-vol.lock; ups 10 50; cv_is
 cv_set 75; for i in 0 1 2 3 4; do CHIP_NOW_MS=$((1000000+i*1000)) chip up; cat $cv/level; done >$cv/seq
 [ "$(tr '\n' ' ' <$cv/seq)" = "79 83 87 87 87 " ] && pass=$((pass+1)) || miss c11 "$(tr '\n' ' ' <$cv/seq)"
 cv_set 75; for i in 1 2 3 4 5; do chip down & done; wait; cv_is c12 "55 on"
-cv_set 7 off; chip normal; cv_is c13 "75 on"
+cv_set 7 off; chip normal; cv_is c13 "23 on"
 grep cset $cv/log | head -1 | grep -q Volume && grep cset $cv/log | tail -1 | grep -q Switch && pass=$((pass+1)) || miss c13 "order $(cat $cv/log)"
 cv_set 7 off; CHIP_MODE=nowrite chip normal; ! grep -q 'Playback Switch' $cv/log && pass=$((pass+1)) || miss c13 "switched on after a failed level write"
 cv_set 75; for a in up down normal; do
   for m in fail rubbish sleep noctl; do CHIP_MODE=$m chip $a; done
   CHIP_AMIXER=/nonexistent chip $a; CHIP_CARD_DIR=$cv/nocard chip $a; CHIP_RANGE=64 chip $a; done
 ! grep -q cset $cv/log && pass=$((pass+1)) || miss c14 "$(grep cset $cv/log | head -3)"
+for r in 7:23 58:74 70:75 87:75; do cv_set ${r%:*}; chip normal; cv_is c18 "${r#*:} on"; done
+cks() { local i; for i in $(seq 0 $(($1-1))); do CHIP_NOW_MS=$((1000000+i*$2)) chip normal; done; }
+cv_set 7; cks 5 200; cv_is c19 "23 on"
+cv_set 7; cks 5 1000; cv_is c19 "75 on"
+cv_set 75; ups 30 50; cv_is c20 "79 on"
+cv_set 75; ups 2 999; cv_is c21 "79 on"
+# time that can't be read back (lock file write-only) or stored (/dev/null): no notch above normal, no raising click
+for s in 200 null; do cv_set 75; mkdir -p $cv/state
+  if [ $s = null ]; then ln -s /dev/null $cv/state/chip-vol.lock; else : >$cv/state/chip-vol.lock; chmod 200 $cv/state/chip-vol.lock; fi
+  for i in 1 2 3; do CHIP_NOW_MS=$((1000000+i*2000)) chip up; done 2>/dev/null; cv_is c22-$s "75 on"
+  echo 7 >$cv/level; chip normal 2>/dev/null; cv_is c22-$s "7 on"; done
+# c23: the notch counts from its arrival, a slow read does not age it
+cv_set 75; mkdir -p $cv/state; echo $((${EPOCHREALTIME/[.,]/} / 1000 - 600)) >$cv/state/chip-vol.lock; CHIP_DELAY=0.6 chip up; cv_is c23 "75 on"
+cv_set 75; o=$(CHIP_MODE=fail chip info); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -qE 'Scroll|click' <<<"$o" && pass=$((pass+1)) || miss c24 "$o"
+t0=$(date +%s%N); o=$(CHIP_MODE=sleep chip info); ms=$((($(date +%s%N)-t0)/1000000))
+(( ms < 1800 )) && grep -q 'amixer failed' <<<"$o" && pass=$((pass+1)) || miss c24 "hang ${ms}ms $o"
 cv_set 75 off; chip down; cv_is c15 "71 off"; check c15 "$(chip)" "$amp MUT" Warning
 for f in config.toml compact.toml; do
   [ "$(grep -c '^command = .*chip-vol\.sh"$' "$d/../$f")" = 1 ] && [ "$(grep -c '^signal = 8$' "$d/../$f")" = 1 ] &&
@@ -553,6 +569,6 @@ for f in config.toml compact.toml; do
     pass=$((pass+1)) || miss c16 "$f"
 done
 cv_set 75; o=$(CHIP_AMIXER=$t/chip/amixer CHIP_CARD_DIR=$cv/card CHIP_FAKE=$cv "$d/explain.sh" chipvol)
-[ "$(wc -l <<<"$o")" = 5 ] && grep -q '75 of 87' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
+[ "$(wc -l <<<"$o")" = 5 ] && grep -q 'Now 86 of 100 (-9 dB), on. Normal: 86, grey' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
 [ "$(DISPLAY="" python3 "$d/hover-daemon.py" --selftest 2>&1 | grep -c '[0-9]:chipvol')" = 2 ] && grep -q 'key in (.*"chipvol")' "$d/hover-daemon.py" && pass=$((pass+1)) || miss c17 "key lookup / re-read"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

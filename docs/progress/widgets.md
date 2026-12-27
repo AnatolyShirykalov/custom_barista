@@ -107,3 +107,10 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: spec `docs/design/CHIP-VOL/spec.md`; hover line 3 is "Not for USB or HDMI sound." (line out / headphones untested). RTMIN+8 does not end an i3status-rs 0.40.1 without a signal 8 block (tried on a separate instance).
 - tried-failed: none
 - next: bar-designer and code-reviewer review; wheel and hover popup on a real bar not tried (user was at the machine).
+
+## 2026-12-27 CHIP-VOL2: review follow-ups and 0-100 in the bar
+
+- done: left click raises at most 16 raw steps and stops at 75, one raising click a second (muted low chip: same rule, unmutes at most 12 dB above its stored level); no notch above 75 and no raising click when the time can't be stored or read back; time taken on arrival; hover lines, 3 lines on error, `info` reads with 1 s; `install.sh` checks amixer; SC2155. By the user's decision the bar shows 0-100 (75 = `86`), dB only in the hover text. Spec adapted, rows c18-c24.
+- why: without the 1 s rule a few fast clicks undo the 12 dB limit before a step is heard. Mutation run: each new rule, when removed, fails its own row.
+- tried-failed: a test row with the lock file linked to `/dev/full` never ended (`read` on endless zeros); `/dev/null` instead. A first mutation harness lacked `miss()` and reported nothing.
+- next: bar-designer and code-reviewer review; wheel, click and popup on a real bar not tried.

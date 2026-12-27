@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fake amixer for chip-vol.sh: level and switch are files in $CHIP_FAKE, every call is appended to $CHIP_FAKE/log.
-# CHIP_MODE: fail|rubbish|sleep|noctl|nowrite (level write fails); CHIP_RANGE: upper limit.
+# CHIP_MODE: fail|rubbish|sleep|noctl|nowrite (level write fails); CHIP_RANGE: upper limit; CHIP_DELAY: sget takes that long.
 d=$CHIP_FAKE
 echo "$*" >>"$d/log"
 case ${CHIP_MODE:-} in
@@ -10,6 +10,7 @@ case ${CHIP_MODE:-} in
   noctl) echo "amixer: Unable to find simple control 'Master',0" >&2; exit 1 ;;
 esac
 for a; do last=$a; done
+case "$*" in *sget*) sleep "${CHIP_DELAY:-0}" ;; esac
 case "$*" in
   *'sget Master'*)
     cat <<OUT

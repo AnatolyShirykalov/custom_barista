@@ -29,7 +29,7 @@ fi
 
 # 2. dependencies
 command -v i3status-rs >/dev/null || warn "missing: i3status-rs (required for the bars)"
-for c in jq flock curl nvidia-smi xdotool pavucontrol; do
+for c in jq flock curl nvidia-smi xdotool pavucontrol amixer; do
   command -v "$c" >/dev/null || warn "missing: $c (used by bar blocks/click actions)"
 done
 command -v ddcutil >/dev/null || warn "M1: monitor block hidden, ddcutil missing: sudo pacman -S ddcutil"
