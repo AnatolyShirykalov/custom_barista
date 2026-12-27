@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: widget-builder (CHIP-VOL2 review fixes: guard rows, late event, hover wording) → `scripts/chip-vol.sh`, `scripts/test.sh`, `docs/design/CHIP-VOL/spec.md`, `docs/progress/widgets.md`, deploys; started 2026-12-27 15:25, session 10 (options: away ctx=300k agents=70 lane=10). Design review accepted (36f8266); code review of 61bc361: two fixes (medium: no row for the absolute-difference rule; low: a late event lets the next raise count too early). Next: `code-reviewer` on the fix commit and 36f8266, one real wheel notch, click and hover while the user is idle → `chore`, tick, push (nothing since 9e7ad51 is pushed).
+Running (all started 2026-12-27 15:35, session 10; options: away ctx=300k agents=70 lane=10): code-reviewer (reused; CHIP-VOL2 fixes cafeccf, and 36f8266) → own worktree; bar-designer (reused; hover text in cafeccf) → `docs/design/CHIP-VOL/review.md`; small-jobs (GEN-COMPACT-ARGS) → `scripts/gen-compact.sh`, `scripts/test.sh`. CHIP-VOL2 fixes are built and deployed (cafeccf, 438 tests pass, bar shows 86). Next: one real wheel notch, click and hover while the user is idle → `chore`, tick, push (nothing since 9e7ad51 is pushed).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
