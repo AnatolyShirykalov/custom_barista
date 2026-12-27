@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (all started 2026-12-27 15:35, session 10; options: away ctx=300k agents=70 lane=10): code-reviewer (reused; CHIP-VOL2 fixes cafeccf, and 36f8266) → own worktree; small-jobs (GEN-COMPACT-ARGS) → `scripts/gen-compact.sh`, `scripts/test.sh`. CHIP-VOL2 fixes are built and deployed (cafeccf, 438 tests pass, bar shows 86); hover text accepted by bar-designer (6031387, review text still needs a short review). Next: one real wheel notch, click and hover while the user is idle → `chore`, tick, push (nothing since 9e7ad51 is pushed).
+Running (session 10; options: away ctx=300k agents=70 lane=10): chore (CHIP-VOL2 real wheel, click and hover try on DP-0, started 2026-12-27 15:40) → live bar, `docs/progress/widgets.md`; code-reviewer (reused; d2d847b and 6031387, started 15:39) → own worktree. CHIP-VOL2 code, fixes and hover text accepted (61bc361, cafeccf, 36f8266). GEN-COMPACT-ARGS built (d2d847b, 439 tests pass). Next: tick both, then push (nothing since 9e7ad51 is pushed). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
