@@ -45,8 +45,8 @@ Earlier rule (2026-11-17): after about every 3 tasks the check with the oldest d
 **How to apply:** main session (or designer agent) runs `setsid xdg-open <path> >/dev/null 2>&1 &` right after writing it, then asks in chat.
 
 ## Bar look preferences (2026-11-17)
-*Icons must be specific and descriptive per widget (top design criterion); every number fixed width (no jumps 1↔2 digits); bars at the bottom; the tray goes with the visible bar. A second thing of the same kind (another disk) never gets a copy of the whole widget: few characters, dim on a normal day, colour and words only in trouble (2026-12-25).*
-**Why:** user's main pain was vague or missing icons (GPU had none); jumping widths and a top bar bother them; they asked for the tray to follow Win+i. On the second SSD: "just duplicating the same widget is not an option, it would take too much space and bring a lot of noise".
+*Icons must be specific and descriptive per widget (top design criterion); every number fixed width (no jumps 1↔2 digits); bars at the bottom; the tray goes with the visible bar. A second thing of the same kind (another disk) never gets a copy of the whole widget: few characters, dim on a normal day, colour and words only in trouble (2026-12-25). Numbers on the bar use a scale the user already knows from the blocks beside them (0-100); technical units such as dB go into the tooltip (2026-12-27).*
+**Why:** user's main pain was vague or missing icons (GPU had none); jumping widths and a top bar bother them; they asked for the tray to follow Win+i. On the second SSD: "just duplicating the same widget is not an option, it would take too much space and bring a lot of noise". On the chip volume in dB: "Should I get used to dbs?", then agreed to the plain number with dB in the tooltip.
 **How to apply:** every bar design/build item checks glyph choice, padding and position; designers name the exact glyph and codepoint.
 
 ## Decision pages: a picture per proposal (2026-11-18)
