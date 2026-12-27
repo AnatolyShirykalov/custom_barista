@@ -139,3 +139,10 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: the level ends at 79 on purpose (the user's own setting), although the spec's acceptance check 4 says it ends at 75. Not tried with real events: raising click from below 75; fast scroll up (guard); muted state and unmute by click; wheel, click and popup on DP-2 (that bar was only looked at). Rows c3, c9, c10, c13, c15, c18-c20 cover the script's part of the first three with the fake amixer.
 - tried-failed: 15:40 level not 75, then user active (46 s idle): nothing sent. 16:09 the script's x position was wrong: pointer and one notch down landed on the date block (no wheel action there), level stayed 79; position corrected to x 5910, run again after 120 s idle.
 - next: none for the real try; `tmp/chip-vol/try.py` (untracked) repeats it while the level is 79.
+
+## CHIP-HOVER-WORDS (2026-12-27)
+
+- done: the last hover line of the chip block is now "If the level is low, turn the normal volume down before raising it." (`scripts/chip-vol.sh`, `docs/design/CHIP-VOL/spec.md`, row c17), commit 1897a81, deployed. `scripts/explain.sh chipvol` on the real mixer printed the 6 lines with the new one. Both live bars screenshotted: grey 86, no error block. DP-2 try of hover, wheel and click left out: user active (idle 3 to 24 s), no event sent; level raw 75 before and after, switch on. took ~5 min (box 15).
+- why: `tmp/chip-vol/try-dp2.py` (untracked) is ready: start raw 75, never above it; hover, notch down, notch up, notch down, left click (raises 71 to 75), left click at 75. Pointer x 2135 y 1583 and the window ids are from this bar start: check them on a fresh screenshot after any restart.
+- tried-failed: two runs of the script stopped at its idle check (24 s, 12 s).
+- next: with the user idle 120 s or more and the level at raw 75, run `python3 tmp/chip-vol/try-dp2.py` and look at `tmp/chip-vol/try2-hover.png` and `try2-step*.png`.
