@@ -33,3 +33,24 @@ Left click differs from brightness and contrast (there: read again, harmless; he
 ## Not checked
 
 Wheel, click and hover popup on the user's own bars (user at the machine); how the levels sound; whether Master changes line out or headphones.
+
+## Review of CHIP-VOL2 (61bc361)
+
+2026-12-27, look, wording and fit with the spec (the code has its own review). **Verdict: accept.**
+
+used: two screenshots of both live bars, 19 s apart, real level 75: grey amplifier icon and grey ` 86` on DP-0 and DP-2. States other than normal: script output with the fake amixer.
+
+1. **Earlier findings: all three closed.**
+
+| Finding | Now |
+|---|---|
+| 1 left click too loud | from raw 7, clicks 1 s apart give 23, 39, 55, 71, 75; a faster click writes nothing (stricter than proposed) |
+| 2 hover text | line 1 says "after the normal volume", the last line says what to do if the level was low; "Quiet before?" is gone |
+| 3 error popup | three lines, no scroll or click offer |
+
+2. **0-100 as the user decided: met on both monitors.** Plain number without `%`, dim at 86, no dB in the bar. The icon renders, the number is readable, no error block, and the line before the date is there. No block from the keyboard layout to the date moved between the two screenshots. The field is 3 cells for `  0`, `  8`, ` 82`, `100`, `MUT` and `ERR`, so neighbours stay put.
+3. **Hover text: clear enough.** It says what the level is, its scale, the normal value, what the colours mean and what each action does; dB appears only in line 2. The numbers are right: a notch moves 4 or 5, a click raises 19 at most. The longest line is 77 characters (83 before).
+
+Optional, not a fix: the hover text does not say that a raising click counts only once a second, so a quick second click seems dead. If the line is touched again: `Left click: to 86 (19 up at most, once a second), unmute.`, with the "If low" advice on its own line.
+
+Not checked: wheel, click and the hover popup window on the real bars (user may be at the machine); yellow and red on the real bars.
