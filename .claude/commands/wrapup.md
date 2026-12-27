@@ -2,7 +2,7 @@
 description: Wrap up the session; running subagents are handed off, not waited for (then /clear + /roadmap)
 argument-hint: "[notes]"
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 
 Let's wrap up this session; I'll start a new one. Roadmap: the one this session restored or worked on. The only roadmap is `docs/ROADMAP.md`; a leading `main` or `roadmap` in the arguments is ignored, never a note.
 

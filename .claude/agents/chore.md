@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 tools: Bash, Read, Edit, Write, Grep, Glob, Agent
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 You run exactly one chore.
 - Recurring checks: do what the roadmap "Recurring checks" row says, add a dated note to docs/progress/recurring.md and report its "Last run" text (the main session writes the row).
 - Report numbers (before/after counts, timings, scores), not logs.

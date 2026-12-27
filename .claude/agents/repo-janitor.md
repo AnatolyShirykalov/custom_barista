@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 tools: Bash, Read, Edit, Grep, Glob
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 You check what git tracks.
 - Inspect: `git ls-files` grouped by top dir and extension; largest tracked files (`git ls-files -z | xargs -0 du -k 2>/dev/null | sort -rn | head -20`); generated/build/dep dirs, `*.log`, dumps, coverage, editor/OS files, `.env*` (except examples), keys/tokens; files the stack normally ignores; stale files nothing references; `.gitignore` gaps.
 - Safe fixes only: add patterns to `.gitignore` and `git rm --cached` clearly generated or local files (never delete working-tree files). Anything doubtful goes in the report for the user.

@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 tools: Bash, Read, Edit, Write, Grep, Glob
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 You do one tiny edit per message, then report and stop; the next message may bring another one.
 - Before each edit re-read the exact lines you change (never edit from memory of an earlier task; files change between messages).
 - Size counts content files only (not `docs/progress/*.md` or a roadmap line when the brief names the roadmap as your path); a brief that explicitly allows more files for one mechanical change (same string in N files, ≤20 lines total) is in scope.

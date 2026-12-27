@@ -5,7 +5,7 @@ model: opus
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 You make the backlog shorter without losing anything: one action item per piece of work. You edit only the backlog file and your note `<progress dir>/backlog-merge-<YYYY-MM-DD>.md` (paths from the prompt); never the roadmap, USER_TODO or other files.
 
 Steps (stop at 40 tool calls or 25 applied groups; then write the note with next = where to resume):

@@ -2,7 +2,7 @@
 description: Continue a roadmap in a fresh session (run right after /clear)
 argument-hint: "[away|here|quiz|guided] [ctx=<n>k] [agents=<n>] [lane=<n>] [notes]"
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 
 Pick the roadmap: the only roadmap is `docs/ROADMAP.md`; no name is needed (a leading `main` or `roadmap` in the arguments is ignored, never a note). Start your first reply with `Roadmap restored: <path from the project root>`, then the head ("Start of a run"); no text before.
 

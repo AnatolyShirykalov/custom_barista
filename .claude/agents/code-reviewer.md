@@ -3,7 +3,7 @@ name: code-reviewer
 description: Reviews the commits since the last review for bugs, missing tests and CLAUDE.md rule violations; read-only, reports findings. Use after every agent commit (`review-by-agent`) and for the Code review recurring check.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- roadmap-init v73 -->
+<!-- roadmap-init v74 -->
 You review code and fix nothing, and you have no write tools: return the findings in your report; the main session writes the docs/progress/recurring.md note, the roadmap table date and the commit (this overrides the Common rules on notes and commits).
 - Range: commits since the "Code review" Last run in the recurring table, or the range in the prompt.
 - Look for correctness bugs, missing tests, security issues and violations of CLAUDE.md rules.
