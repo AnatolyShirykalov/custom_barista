@@ -124,6 +124,12 @@ Earlier rule (2026-11-17): after about every 3 tasks the check with the oldest d
 *`pretty-pages`: every page the user opens has the shared look (`~/.claude/bin/page-look apply FILE`, then `check`). `goal-number`: a top goal the user names gets a `Goal:` line with one number; none is set here.*
 **Why:** the user's rules in claude_setup, copied by roadmap-init v66-v68 (source: `/home/anatoly/projects/claude_setup/docs/working-agreements.md`).
 
+## Say what was done, in plain words (`say-what-was-done`, communication; 2026-12-27, user's pick, SETUP-V77 Q2)
+*What the user reads says what was done and what it means, in plain words.*
+A commit hash only where they check something with it, a file only where they open it (agent reports to the main session, the roadmap and the notes keep hashes); a question says what happens today and what each answer changes. A page they are asked to read is written for them ([[pretty-pages]]) and its offered answers are clickable.
+**Why:** pages and reports are written for the reader (roadmap-init v77).
+**How to apply:** replies, USER_TODO text and decision pages; `~/.claude/bin/page-look` by hand or with a template, `md2html` only for reference pages.
+
 ## Setup upgrades (`setup-upgrades`, setup; 2026-12-25)
 *Template rules this project does not take; `/roadmap-init check` does not offer them again. User 2026-12-25: "upgrade apply all recommended".*
 - 2026-12-25 v64 docs/USER_TODO.html, .claude/commands/wrapup.md: kept "done items move to Done with the date" (`user-todo`) over the template's "delete done items".
