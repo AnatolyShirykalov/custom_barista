@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): review of a6daa72 code-reviewer (reused) → read-only; DISK2-T fixes widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/test.sh`, `CLAUDE.md:8`.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): DISK2-T fixes widget-builder → `scripts/disk2.sh`, `scripts/disk-io.sh`, `scripts/test.sh`, `CLAUDE.md:8`.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -42,7 +42,7 @@ Queue: 13/13 (the backlog is empty; new wishes from the user go first)
 8. [x] (759a98b; deployed; review: accept) HOVER-LIVE: `scripts/hover-daemon.py:350,352`: runner and reboot tooltips keep the text of the first hover and are cut to 6 lines (spec 11). Done when: both are read fresh with up to 11 lines, `disk`/`io` freshness is tested, deployed → widget-builder.
 9. [ ] (built: 2e418ef; review: fix `scripts/disk2.sh:24`, tooltip still missing while df hangs, and three small ones, `tmp/recurring/review-batch2-2026-12-27.md`) DISK2-T: `scripts/disk2.sh` answers in 2 s also when df ignores TERM; `scripts/disk-io.sh` shows an error when its state file is unwritable and checks the /tmp owner; `scripts/monitor-ddc.sh` failing detect backs off; tests for same device once, btrfs, 2 s limit. Findings: `docs/progress/recurring.md` 2026-12-27 → widget-builder.
 10. [x] (7e40716; review: accept) DEPLOY-HINT: `install.sh:50`, `CLAUDE.md:8`, `docs/working-agreements.md:25`, `.claude/agents/widget-builder.md:18` name a step that does not bring config edits to the bars. Done when: all name `./install.sh`, tests green → small-jobs.
-11. [ ] (built and deployed: a6daa72; agent review running) HOVER-EXIT2: `scripts/hover-tee.py:86,92` still aborts (exit 134) when stdout breaks or stderr is closed; plus the missing i7 rows in `scripts/test.sh` (just under and over 5 %, a too-big `max_value`). After DISK2-T (same `scripts/test.sh`). Done when: rows for each case, tests green, deployed → widget-builder.
+11. [x] (a6daa72; deployed; review: accept; its low finding, a hang when stdout is broken and a full stderr pipe is never read, is skipped because i3bar does not start the wrapper that way) HOVER-EXIT2: `scripts/hover-tee.py:86,92` still aborts (exit 134) when stdout breaks or stderr is closed; plus the missing i7 rows in `scripts/test.sh` (just under and over 5 %, a too-big `max_value`). After DISK2-T (same `scripts/test.sh`). Done when: rows for each case, tests green, deployed → widget-builder.
 12. [x] (8bbbfda; review: accept) RESEARCHER-LINE: `.claude/agents/researcher.md:22` tells a read-only agent to write new items to the backlog; change to "into your report". After DEPLOY-HINT (same agent does it). Done when: the line says so → small-jobs.
 13. [x] (ce482ea; review: accept) SETUP-76 [msg 20261227-141617-claude_setup-5d36]: roadmap setup v74 → v76 (commit in a call of its own after the check and the diff were read; table note; stamps). Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
 
