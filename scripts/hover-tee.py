@@ -3,11 +3,13 @@
 # Forwards i3status-rs <-> i3bar unchanged (written and flushed first) and taps the latest status line
 # and click to $HOVER_DIR/<output>.{status,click}.json for the hover daemon (removed at start: an earlier
 # session's files are never read as ours). Tap errors never affect the bar.
-import os, signal, subprocess, sys, threading, time
+import os, signal, subprocess, sys, threading, time, traceback
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hover"))
 import rundir
 
 def main():
+    if sys.stderr is None:  # started with stderr closed: print(file=None) would write into the bar's stdout
+        sys.stderr = open(os.devnull, "w")
     a = sys.argv[1:]
     if len(a) < 4 or a[0] != "--output" or a[2] != "--":
         sys.exit("usage: hover-tee.py --output OUT -- CMD...")
@@ -76,20 +78,36 @@ def main():
         except Exception:
             pass
 
-    signal.signal(signal.SIGTERM, fwd)
-    signal.signal(signal.SIGINT, fwd)
-    threading.Thread(target=pump_in, daemon=True).start()
-    fd = sys.stdout.fileno()
-    for line in iter(p.stdout.readline, b""):
-        mv = memoryview(line)
-        while mv:  # a signal (i3bar's SIGSTOP) can cut a blocking pipe write short: write the rest
-            mv = mv[os.write(fd, mv):]
-        s = line.decode(errors="replace").strip().rstrip(",").removeprefix(",")
-        if len(s) > 1 and s[0] == "[" and s[-1] == "]":  # a status line (not the protocol's opening "[")
-            tap(out + ".status.json", '{"v":1,"ts":%f,"output":%s,"config":%s,"status":%s}' % (time.time(), jstr(out), jstr(conf), s))
-    # no interpreter shutdown: it aborts (exit code lost) while pump_in is blocked reading stdin
-    rc = p.wait()
-    sys.stderr.flush()
-    os._exit(rc)
+    rc = 1
+    try:
+        signal.signal(signal.SIGTERM, fwd)
+        signal.signal(signal.SIGINT, fwd)
+        threading.Thread(target=pump_in, daemon=True).start()
+        fd = sys.stdout.fileno()
+        for line in iter(p.stdout.readline, b""):
+            mv = memoryview(line)
+            while mv:  # a signal (i3bar's SIGSTOP) can cut a blocking pipe write short: write the rest
+                mv = mv[os.write(fd, mv):]
+            s = line.decode(errors="replace").strip().rstrip(",").removeprefix(",")
+            if len(s) > 1 and s[0] == "[" and s[-1] == "]":  # a status line (not the protocol's opening "[")
+                tap(out + ".status.json", '{"v":1,"ts":%f,"output":%s,"config":%s,"status":%s}' % (time.time(), jstr(out), jstr(conf), s))
+        rc = p.wait()
+    except BaseException:  # e.g. BrokenPipeError: the bar is gone
+        try:
+            traceback.print_exc()
+        except Exception:
+            pass
+        p.terminate()
+        try:
+            p.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+    finally:
+        # no interpreter shutdown: it aborts (exit code lost) while pump_in is blocked reading stdin
+        try:
+            sys.stderr.flush()
+        finally:
+            os._exit(rc)
 
 main()

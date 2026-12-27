@@ -94,3 +94,9 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: both print live lists; explain.sh may run its list script for 5 s, the daemon waits 2 s.
 - tried-failed: mutation runs on a copy read a stale `__pycache__` of hover-daemon.py (same size, same second); rerun with PYTHONDONTWRITEBYTECODE=1.
 - next: nothing.
+
+## HOVER-EXIT2 hover-tee.py aborts on broken or closed streams (2026-12-27)
+- done: scripts/hover-tee.py: every exit after the child starts goes through `os._exit`; on an error (broken stdout) the traceback goes to stderr, the child gets TERM, KILL after 1 s, exit 1; closed stderr is replaced by /dev/null. scripts/test.sh rows h4c, h4d (old tee: 134 in both) and the i7 5 % limit / too-big rows (mutants `*2`, `(sz - mv)`, `*18`, `*25` fail); pass=367 fail=0. took ~9 min (box 5)
+- why: with `sys.stderr` None, `print(file=None)` writes into the bar's stdout, so it is replaced at start rather than only guarding the flush.
+- tried-failed: none.
+- next: nothing.

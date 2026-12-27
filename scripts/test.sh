@@ -129,6 +129,15 @@ pgrep -f "[ ]$gd/hsleep" >/dev/null && { echo "FAIL h4: child survived wrapper k
 mkfifo "$gd/h.fifo"; exec 9<>"$gd/h.fifo"
 HOVER_DIR=$hd timeout 5 "$d/hover-tee.py" --output DP-0 -- sh -c 'exit 7' <"$gd/h.fifo" 9>&- >/dev/null 2>"$gd/h4b.err"; hrc=$?; exec 9>&-
 [ $hrc = 7 ] && ! grep -q 'Fatal Python error' "$gd/h4b.err" && pass=$((pass+1)) || { echo "FAIL h4b: stdin held open, exit $hrc (want 7) $(head -1 "$gd/h4b.err" | cut -c1-60)"; fail=$((fail+1)); }
+# h4c (HOVER-EXIT2): stdout breaks while stdin is held open and the child keeps running (ignores TERM): no abort, no hang, child gone
+printf '#!/bin/sh\ntrap "" TERM PIPE\nwhile :; do echo x; sleep 0.1; done\n' >"$gd/hloop"; chmod +x "$gd/hloop"; exec 9<>"$gd/h.fifo"
+HOVER_DIR=$hd timeout -k 1 5 "$d/hover-tee.py" --output DP-0 -- "$gd/hloop" <"$gd/h.fifo" 9>&- 2>"$gd/h4c.err" | head -n 1 >/dev/null; hrc=${PIPESTATUS[0]}; exec 9>&-
+[ $hrc = 1 ] && grep -q BrokenPipeError "$gd/h4c.err" && ! grep -q 'Fatal Python error' "$gd/h4c.err" && ! pgrep -f "[ ]$gd/hloop" >/dev/null \
+  && pass=$((pass+1)) || { echo "FAIL h4c: stdout broken, exit $hrc (want 1) $(head -1 "$gd/h4c.err" | cut -c1-60)"; fail=$((fail+1)); pkill -9 -f "[ ]$gd/hloop"; }
+# h4d: stderr closed, stdin held open: the child's exit code, and the tap error does not land in the bar's stdout
+exec 9<>"$gd/h.fifo"
+HOVER_DIR=/proc/nope timeout -k 1 5 "$d/hover-tee.py" --output DP-0 -- sh -c 'echo "[{}]"; exit 7' <"$gd/h.fifo" 9>&- >"$gd/h4d.out" 2>&-; hrc=$?; exec 9>&-
+[ $hrc = 7 ] && [ "$(cat "$gd/h4d.out")" = '[{}]' ] && pass=$((pass+1)) || { echo "FAIL h4d: stderr closed, exit $hrc (want 7), stdout $(head -c 80 "$gd/h4d.out")"; fail=$((fail+1)); }
 # h15: both states wrap both commands with the outputs of the template; HOVER=0 gives plain commands
 for st in rs off; do BARS_ENV=$gd/bars.env "$d/barsconf.sh" $st | grep status_command >"$gd/h15.$st"; done
 printf 'CONFDIR=/x/conf\nHOVER=0\n' >"$gd/bars0.env"; BARS_ENV=$gd/bars0.env "$d/barsconf.sh" rs | grep status_command >"$gd/h15.0"
@@ -210,6 +219,11 @@ i7 "$gd/df_fit"; irc=$?
 i7 "$gd/df_off"; irc=$?
 [ $irc = 0 ] && grep -qF "WARN: DISK2: $ir/config.toml has max_value:1867000000000 for the / fill bar" "$gd/inst.out" && grep -qF 'set max_value:4000000000000 ' "$gd/inst.out" \
   && pass=$((pass+1)) || { echo "FAIL i7: wrong max_value not named rc=$irc"; fail=$((fail+1)); }
+# the 5 % limit (4.9 % silent, 5.1 % warns) and a max_value bigger than the disk
+for r in 963000000000:0 968000000000:1 700000000000:1; do
+  printf 'Used Avail\n1000000000000 %s\n' "${r%:*}" >"$gd/df_lim"; i7 "$gd/df_lim"; irc=$?; n=$(grep -c "set max_value:$((1000000000000 + ${r%:*})) " "$gd/inst.out")
+  [ $irc = 0 ] && [ "$n" = "${r#*:}" ] && pass=$((pass+1)) || { echo "FAIL i7: avail ${r%:*} rc=$irc warnings=$n (want ${r#*:})"; fail=$((fail+1)); }
+done
 for f in "$gd/nodf" "$t/disk2/df_bad"; do i7 "$f"; irc=$?
   [ $irc = 0 ] && ! grep -q 'max_value' "$gd/inst.out" && pass=$((pass+1)) || { echo "FAIL i7: unusable df $f rc=$irc"; fail=$((fail+1)); }; done
 sed -i 's/,max_value:[0-9]*//' "$ir/config.toml"; i7 "$gd/df_off"; irc=$?
