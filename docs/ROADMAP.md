@@ -27,8 +27,8 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 11, 2026-12-27): setup v77 with review before master; plainer last line in the chip hover text, live on both bars. Session 10: chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: none; the push of the docs-only commits after e6948ed waits for the 10 min limit (free from 18:18) → `chore`. Options: away ctx=300k agents=70 (9 started) lane=10.
-Pushed: e6948ed → origin/master (2026-12-27 18:07), every commit up to it accepted. The commits after it (this file, `docs/working-agreements.md`) are docs-only: the push item accepts and pushes them.
+Running: none. Options: away ctx=300k agents=70 (10 started) lane=10.
+Pushed: everything up to the commit "Roadmap: session 11 state, pushed" → origin/master (2026-12-27, about 18:20; `git status -sb` shows it if the push failed).
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
