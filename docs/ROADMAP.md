@@ -26,11 +26,11 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): review of 423cbb6 code-reviewer (then push) → read-only.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): review of 423cbb6 code-reviewer (then push) → read-only; CHIP-VOL spec bar-designer → `docs/design/CHIP-VOL/`.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 13/13 (the backlog is empty; new wishes from the user go first)
+Queue: 14/13 (the backlog is empty; new wishes from the user go first)
 
 1. [x] (bad5d76, test row in 495b330; deployed; review: accept) HOVER-EXIT [msg 20261227-073129-claude_setup-373d]: `scripts/hover-tee.py` aborts at exit when the bar holds stdin open after the status command ended, and the exit code is lost. Done when: a test row with stdin held open gets the child's exit code and no crash, tests green, deployed → widget-builder.
 2. [x] (495b330; review: fix, done in items 10 and 11) DISK2 size guard: a `scripts/test.sh` row or an `install.sh` warning when `max_value` in `config.toml` (main disk's fill bar) is over 5 % off used + available bytes of `/`; no failure on a machine with another disk size. Done when: a wrong value is reported by name, tests green → widget-builder.
@@ -45,6 +45,7 @@ Queue: 13/13 (the backlog is empty; new wishes from the user go first)
 11. [x] (a6daa72; deployed; review: accept; its low finding, a hang when stdout is broken and a full stderr pipe is never read, is skipped because i3bar does not start the wrapper that way) HOVER-EXIT2: `scripts/hover-tee.py:86,92` still aborts (exit 134) when stdout breaks or stderr is closed; plus the missing i7 rows in `scripts/test.sh` (just under and over 5 %, a too-big `max_value`). After DISK2-T (same `scripts/test.sh`). Done when: rows for each case, tests green, deployed → widget-builder.
 12. [x] (8bbbfda; review: accept) RESEARCHER-LINE: `.claude/agents/researcher.md:22` tells a read-only agent to write new items to the backlog; change to "into your report". After DEPLOY-HINT (same agent does it). Done when: the line says so → small-jobs.
 13. [x] (ce482ea; review: accept) SETUP-76 [msg 20261227-141617-claude_setup-5d36]: roadmap setup v74 → v76 (commit in a call of its own after the check and the diff were read; table note; stamps). Done when: `~/.claude/bin/roadmap-stamp check` prints nothing → agent-curator.
+14. [ ] CHIP-VOL [msg 20261227-143347-setup-b39b; user 2026-12-27 in setup: "yes, send a message about the chip volume"]: the sound chip's own `Master` level (ALC1220) as a second number after the volume on both bars, scroll changes it, own icon and hover text. First of the open items (the user asks for it). Steps: spec → bar-designer; build and deploy → widget-builder; review → bar-designer and code-reviewer. Done when: both bars show it, scrolling changes what `amixer` reads, `bin/verify-audio-desktop` in `/home/anatoly/projects/setup` is ok with the level back at 75, result sent to setup.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
