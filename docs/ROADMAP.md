@@ -27,17 +27,17 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 11, 2026-12-27): setup v77 with review before master; plainer last line in the chip hover text, live on both bars. Session 10: chip volume block finished (0-100, limited click, late-event guard; hover, wheel and click tried on the real DP-0 bar); `gen-compact.sh` refuses options; decision page for setup v77 (U-11). Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: `chore` (push of everything up to this commit). Options: away ctx=300k agents=70 (7 started) lane=10.
-Pushed: 4cbc5d5 → origin/master (2026-12-27 16:16). Every commit up to ecb418a is accepted (`push-policy ready`, held: 0); the push item takes them and the docs-only commits after them.
+Running: none. Options: away ctx=300k agents=70 (8 started) lane=10.
+Pushed: e6948ed → origin/master (2026-12-27 18:07), every commit up to it accepted. The roadmap commit after it is local and docs-only: the next push item accepts and pushes it.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
-Queue: 1/13 (short: the backlog is empty; new wishes from the user go first)
+Queue: 0/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
 1. [x] SETUP-V77 [msg 20261227-160433-claude_setup-c519]: upgrade the roadmap setup v76 to v77 (user 2026-12-27: both, enforced review before master and the wording and page changes). Gap list: `tmp/setup-v77/gaps.md` (untracked); P1 and W1 (this file) done, the rest (P2-P8, W2-W15) by the agent. Done when: `/roadmap-init check` items all present, version stamps v77, review accepted (5e6a457, 013f5ad: yes; follow-up 1a6eb24 is reviewed together with CHIP-HOVER-WORDS), first `push-policy ready` output sent back to claude_setup → chore, `code-reviewer`.
 2. [x] CHIP-HOVER-WORDS (built 1897a81, 8d55302; DP-2 try left out, user active): easier last line in the chip block's hover text ("If the level is low, turn the normal volume down before raising it.", same line count; `docs/design/CHIP-VOL/review.md`), then the same try of hover, wheel and click once on the DP-2 bar (only looked at so far; user idle 120 s, `tmp/chip-vol/try.py` as the pattern, never above the level found). Done when: text, spec and row c17 agree, tests green, deployed, both bars without an error block, the DP-2 try seen or left out because the user was active, review accepted → widget-builder, `code-reviewer`.
-3. [ ] PUSH after items 1 and 2 are reviewed: record the verdicts, full suite on the accepted hash, push it. Done when: `git ls-remote origin master` shows the hash → chore.
+3. [x] PUSH (e6948ed) after items 1 and 2 are reviewed: record the verdicts, full suite on the accepted hash, push it. Done when: `git ls-remote origin master` shows the hash → chore.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
