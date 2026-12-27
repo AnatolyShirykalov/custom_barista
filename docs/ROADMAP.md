@@ -26,16 +26,16 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (session 10; options: away ctx=300k agents=70 lane=10): chore (CHIP-VOL2 real wheel, click and hover try on DP-0, started 2026-12-27 15:40) → live bar, `docs/progress/widgets.md`; code-reviewer (reused; d2d847b and 6031387, started 15:39) → own worktree. CHIP-VOL2 code, fixes and hover text accepted (61bc361, cafeccf, 36f8266). GEN-COMPACT-ARGS built (d2d847b, 439 tests pass). Next: tick both, then push (nothing since 9e7ad51 is pushed). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running (session 10; options: away ctx=300k agents=70 lane=10): code-reviewer (reused; docs notes f6a33ac, 707cac1; started 15:42) → read-only. Accepted: 61bc361, cafeccf, 36f8266, 6031387 (CHIP-VOL2), d2d847b (GEN-COMPACT-ARGS). Next: push item → `chore` (nothing since 9e7ad51 is pushed; the real try doesn't hold it). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
 Queue: 2/13 (short: the backlog is empty; new wishes from the user go first)
 Backlog 2026-12-27: 0 free, 0 held
 
-1. [ ] CHIP-VOL2 (61bc361, deployed; needs review and one real wheel notch, click and hover; with the user's change of 2026-12-27: the bar shows 0-100 like brightness and contrast, dB only in the tooltip): left click raises the level by at most 12 dB per click; clearer hover text, no scroll/click offer in the error popup (`docs/design/CHIP-VOL/review.md`); the scroll guard fails quiet when it can't store the time and takes the time before the lock; stricter rows. Done when: spec, script and rows agree, tests green, deployed, agent review accepted; a real wheel notch, click and hover on a bar were tried once (user idle, or the user says it works) → widget-builder.
+1. [ ] CHIP-VOL2 (61bc361, cafeccf; built, reviewed, deployed): only the real try is left: hover, wheel and click once on the DP-0 bar. The chip level is raw 79 (bar 91) since 2026-12-27 15:37:07, probably the user's own wheel notch; leave it and end the try there. hold: the user idle for 120 s (see Background checks). Done when: `tmp/chip-vol/try.py` (untracked, six steps) ran and matches the spec, or the user says it works → chore.
 
-2. [ ] GEN-COMPACT-ARGS: `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
+2. [x] GEN-COMPACT-ARGS (d2d847b, reviewed, 439 tests pass): `scripts/gen-compact.sh --help` writes a stray file named `--help` into the current folder (seen by the code review 2026-12-27); refuse an argument that starts with `-`, except `-` alone (stdout). after CHIP-VOL2 (shares `scripts/test.sh`). Done when: the call exits non-zero, writes no file, one test row covers it, tests green → small-jobs.
 
 ### Waiting (held on the user, a date or another project; one line each with its hold; back to "Queued next" when the hold clears)
 
@@ -45,7 +45,7 @@ Backlog 2026-12-27: 0 free, 0 held
 
 Long detached jobs started by agents: `check` command, done when, follow-up. Main session checks between agents, removes finished items.
 
-none
+- User idle for the CHIP-VOL2 try: a background wait of this session (started 2026-12-27 15:42, at most 30 min) ends when the user is idle. By hand: `python3 tmp/chip-vol/idle.py` prints the idle seconds; at 120 or more start the `chore` agent with `python3 tmp/chip-vol/try.py`.
 
 ## Recurring checks
 
