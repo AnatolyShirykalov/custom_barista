@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 No agent running. Done recently (session 8, 2026-12-25): DISK2 second SSD on the bar; LOOK1 gaps and runner tooltip; CTX-DIET; MEM-OFF; six recurring checks; U-1 comment text. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): push chore → pushes `master`; CHIP-VOL spec bar-designer → `docs/design/CHIP-VOL/`.
+Running (options: away ctx=300k agents=70 lane=10; started 2026-12-27 14:05): pushed e8a8c61 (14:37, all reviewed work); CHIP-VOL spec bar-designer → `docs/design/CHIP-VOL/`.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
