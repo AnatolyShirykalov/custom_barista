@@ -510,5 +510,6 @@ t0=$(date +%s%N); o=$(PATH=$gd/hang:$PATH DISK2_MOUNTINFO=$K/mi_ok DISK2_FSTAB=$
 (( ms < 2000 )) && grep -qx '/data2  no answer from df' <<<"$o" && pass=$((pass+1)) || miss t16-hang "${ms}ms $o"
 o=$(xp mi_ok fstab_yes io); [ "$o" = $'Disk read (R) and write (W) per second, both disks added up\n/  R 0.0kB  W 0.0kB\n/data2  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io "$o"
 o=$(xp mi_none fstab_none io); [ "$o" = $'Disk read (R) and write (W) per second\n/  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io0 "$o"
+o=$(DISK2_MOUNTINFO=$K/mi_ok DISKIO_SYS=$K/sys1 DISKIO_STATE=/var/tmp "$d/explain.sh" io); [ "$o" = $'Disk read (R) and write (W) per second\nIO ERR' ] && pass=$((pass+1)) || miss t16-ioerr "$o"
 o=$("$d/gen-compact.sh" -); grep -q 'disk2\.sh trouble"' <<<"$o" && ! grep -q 'disk-io\.sh' <<<"$o" && pass=$((pass+1)) || miss t17 "compact disk blocks"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

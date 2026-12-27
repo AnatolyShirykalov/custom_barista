@@ -8,7 +8,7 @@ case ${1:-} in
   freq)    t='CPU cores per frequency bucket (GHz, rounded):\none count per 1..6+ GHz, blue (1) to red (6+).\nNo state colours.' ;;
   mem)     t='Available memory, GB.\nYellow at 97.8% used, red at 98.9% used.' ;;
   disk)    t=$(timeout 5 "$(dirname "$0")/disk2.sh" list) ;;
-  io)      l=$(timeout 5 "$(dirname "$0")/disk-io.sh" list); both=; grep -qv '^/  ' <<<"$l" && both=', both disks added up'
+  io)      l=$(timeout 5 "$(dirname "$0")/disk-io.sh" list); both=; grep -q '^/[^ ]' <<<"$l" && both=', both disks added up'
            t=$(printf 'Disk read (R) and write (W) per second%s\n%s' "$both" "$l") ;;
   gpu)     t='GPU temperature (deg C) and VRAM used (GB), nvidia-smi.\nYellow above 60 C, red above 70 C.\nGPU ERR: nvidia-smi failed.' ;;
   reboot)  t=$(printf 'Hidden unless a reboot or relogin is due (pacman.log).\nRed: running kernel replaced. Yellow: boot package upgraded.\nGrey relogin: session package upgraded.\n%s' "$(timeout 5 "$(dirname "$0")/reboot-needed.sh" list)") ;;
