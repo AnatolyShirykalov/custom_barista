@@ -100,3 +100,10 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 - why: with `sys.stderr` None, `print(file=None)` writes into the bar's stdout, so it is replaced at start rather than only guarding the flush.
 - tried-failed: none.
 - next: nothing.
+
+## 2026-12-27 CHIP-VOL: sound chip Master level after the volume
+
+- done: `scripts/chip-vol.sh`, block after `sound` (both configs), hover key, README, rows c1-c17 with `scripts/testdata/chip/amixer` (2a9d7d0); I/O hover no longer says "both disks" above "IO ERR" (af8ce34); deployed, live check: -12 then -9 on both bars, level back at 75, verify-audio-desktop ok; crops `tmp/chip-vol/`. took ~8 min (box 10).
+- why: spec `docs/design/CHIP-VOL/spec.md`; hover line 3 is "Not for USB or HDMI sound." (line out / headphones untested). RTMIN+8 does not end an i3status-rs 0.40.1 without a signal 8 block (tried on a separate instance).
+- tried-failed: none
+- next: bar-designer and code-reviewer review; wheel and hover popup on a real bar not tried (user was at the machine).
