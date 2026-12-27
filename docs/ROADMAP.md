@@ -26,7 +26,7 @@ Work items are checkboxes (`- [ ]` / `1. [ ]`, `[x]` when done) so the status li
 
 Done recently (session 9, 2026-12-27): chip volume block live on both bars; hover-tee crashes; fresh 11-line runner and reboot tooltips; disk scripts that survive a hung df; disk size guard; code review, docs and dependency checks; setup v64 → v76. Archive: `docs/roadmap-archive/2026-12.md`.
 
-Running: chore (SETUP-V77 decision page, reused, started 2026-12-27 16:07) → `docs/design/SETUP-V77/questions.html`, `docs/USER_TODO.html` (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed. Next: the CHIP-VOL2 real try when the user is idle → `chore` (the agent that wrote `tmp/chip-vol/try.py`, dry runs pass). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
+Running: code-reviewer (62364c0, the SETUP-V77 decision page, started 2026-12-27 16:08) → read-only (session 10; options: away ctx=300k agents=70 lane=10). Pushed: e02c4c3 → origin/master (2026-12-27, 439 tests pass); everything up to it is reviewed. Next: the CHIP-VOL2 real try when the user is idle → `chore` (the agent that wrote `tmp/chip-vol/try.py`, dry runs pass). Optional wording for the hover text's last line: `docs/design/CHIP-VOL/review.md`, only with the next edit of the block.
 
 ### Queued next (one agent per item; ranked; unblocked items start together up to the lane target)
 
@@ -78,4 +78,5 @@ Older decisions (2026-11-17 to 28): `docs/roadmap-archive/2026-11.md`.
 
 Each line carries its question text on the same line (E11: `U-16 (keep the end summary? yes / no)`), then `asked <date>` or `ask when <trigger>`; `/wrapup` asks those whose trigger has passed.
 
+- U-11 (SETUP-V77: should the push tool refuse commits no other agent accepted, and take the v77 wording and page changes? `docs/design/SETUP-V77/questions.html`). asked 2026-12-27; recommended: yes to both; default: waits, nothing applied.
 - U-1 (post the float-temperature cause as a comment on upstream issue #2351, opened by someone else 2026-12-01, from own GitHub account?). asked 2026-11-17, reworded 2026-12-25; default: waits (no action without the user).
