@@ -339,6 +339,9 @@ Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-revi
 - **why**: kept over the template (listed in `setup-upgrades`): a waited-on request keeps its place, after `/wrapup` only queue, the Done list, deploy freely, code-reviewer writes no files. The triggers of the four project rows are my choice. Specs go to `bar-designer`, everything else to `code-reviewer`: a bar-look designer is no judge of rule texts.
 - **tried-failed**: none.
 - **next**: left to the user: test device (off), a `Goal:` line (none set), other layout (unchanged). User-level tools in `~/.claude/bin` equal their templates. Agent and command changes load in the next session. This commit needs a review by `code-reviewer`. v74 came out at 14:04 during this run: only user-level tools changed (already installed), no project file; so `roadmap-stamp check` prints a v74 line until the files are stamped 74.
+- **SETUP-76, v74 → v76** (same day, agent-curator; took ~3 min, box 5). **done**: v75 commit rule (a commit is a call of its own, after the check's exit code and the hunks were read) in the "Git" and "Put the detail" lines of the 11 agent files that commit or carry the Common rules, the commit lines of `.claude/agents/small-jobs.md` and `.claude/agents/backlog-merger.md`, and the commit bullet of `.claude/commands/roadmap.md`; stamps v76.
+  **why** no more: the v76 lines (`.claude/agents/researcher.md` new items, parallel checks in the `docs/ROADMAP.md` table note) already said the same as the template, and v70-v72 were fully in; `.claude/commands/wrapup.md` and `docs/working-agreements.md` have no line against the new rule. No new `setup-upgrades` entry.
+  **tried-failed**: none. **next**: review of this commit by `code-reviewer`; agent and command changes load in the next session.
 
 ## Code review 2026-12-27, range 156e063..ec3fa9b (33 commits)
 

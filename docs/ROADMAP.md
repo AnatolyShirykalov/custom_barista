@@ -1,4 +1,4 @@
-<!-- roadmap-init v74 -->
+<!-- roadmap-init v76 -->
 # Roadmap and session handoff
 
 **Read this first when starting a new Claude Code session.** It lists what is in flight, the next lane target + 3 items and which decisions are still open; it stays small (≤ ~8 KB). Later items live in `docs/BACKLOG.md` (not read at session start), finished items in `docs/roadmap-archive/`. The main session edits this file right away when a work item starts or finishes.

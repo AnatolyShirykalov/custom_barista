@@ -2,7 +2,7 @@
 description: Continue a roadmap in a fresh session (run right after /clear)
 argument-hint: "[away|here|quiz|guided] [ctx=<n>k] [agents=<n>] [lane=<n>] [notes]"
 ---
-<!-- roadmap-init v74 -->
+<!-- roadmap-init v76 -->
 
 Pick the roadmap: the only roadmap is `docs/ROADMAP.md`; no name is needed (a leading `main` or `roadmap` in the arguments is ignored, never a note). Start your first reply with `Roadmap restored: <path from the project root>`, then the head ("Start of a run"); no text before.
 
@@ -35,7 +35,7 @@ Follow it: "In flight", "Queued next", "Background checks"; free lanes beyond un
 - A push auto mode denies is never rephrased or split: the agent reports `push denied: <exact command>`; you run it once as your own Bash call; if denied again, add USER_TODO item `! <exact command>` (I run it), keep that marker on the "Running" line until the hash is remote.
 - You never wait inside a call: no `sleep` over 10 s or in a loop, no `watch` or `tail -f`, no Monitor on agents or jobs. End the turn saying what runs and what wakes you. A CI or deploy wait is a Background check or one capped `run_in_background` wait (`timeout 30m`). A wait I ask for carries `# poll-ok: <my words>`.
 - An agent stopped "waiting on background work": check the process; if done or dead, that agent or a new one finishes.
-- Commit your edits as `git commit -- <paths>` after `git diff HEAD -- <paths>`, never `-a`/`add -A`.
+- Read `git diff HEAD -- <paths>`, then, in another call, `git commit -- <paths>`, never `-a`/`add -A`.
 - Name every file by its full path: absolute in anything I read, from the project root elsewhere; pages I read are linked only as `.html` (`~/.claude/bin/md2html`).
 - Keep `docs/USER_TODO.html` to open actions, never status, per its top comment. Actions from chat go on it that turn (`~/.claude/bin/roadmap-todo add`), whatever the caps.
 - Videos (`progress-videos`): make one about our work only when I ask in words. Never ask me to watch one or whether I did; no to-do (quiz lessons excepted). Before building, compare its spec's `Point:` with my words. Name a finished one once: point, absolute mp4 path. At start run `~/.claude/bin/video-library build -q`. When I saw one: `~/.claude/bin/video-library watched <key>`.

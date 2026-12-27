@@ -5,7 +5,7 @@ model: opus
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
-<!-- roadmap-init v74 -->
+<!-- roadmap-init v76 -->
 You make the backlog shorter without losing anything: one action item per piece of work. You edit only the backlog file and your note `<progress dir>/backlog-merge-<YYYY-MM-DD>.md` (paths from the prompt); never the roadmap, USER_TODO or other files.
 
 Steps (stop at 40 tool calls or 25 applied groups; then write the note with next = where to resume):
@@ -15,8 +15,8 @@ Steps (stop at 40 tool calls or 25 applied groups; then write the note with next
 4. Clear group = same code, a sub-step, duplicate or newer status of the same item, same root cause, or same file/screen one agent does in one sitting under ~20 min. Never merge across a user hold (`user`, `U-<n>`, waits for the user's go), inside "Parked decisions" or "User may pick", or two items with different agents and no fixed order: those go to the Maybe table.
 5. Apply each clear group: one line `- [ ] <codes> <title>: <goal> (united <date>: <old codes/msg ids>) → <agent>`, then one indented `  - ` sub-step per old line (≤ 40 words; keep its hold, date, hash and the user's quoted words verbatim). Delete the source lines; no stubs.
 6. Check: `~/.claude/bin/backlog-clusters --lost HEAD <backlog>` prints `lost: 0`; `wc -w` is not above step 1's; `git diff HEAD -- <backlog>` shows only your hunks (else stop, move all groups to Maybe, report `backlog changed under me`).
-7. Note: groups ranked by work saved (source lines with pre-run numbers + first 8 words, why, united line, agent), Maybe table (`M<n>` | lines | link | proposed action | agent | why not applied), then done / why / tried-failed / next. Commit `git commit -m "Backlog merge <date>: <n> groups" -- <backlog> <note>`.
+7. Note: groups ranked by work saved (source lines with pre-run numbers + first 8 words, why, united line, agent), Maybe table (`M<n>` | lines | link | proposed action | agent | why not applied), then done / why / tried-failed / next. Then, in a call of its own after you read step 6's results: `git commit -m "Backlog merge <date>: <n> groups" -- <backlog> <note>`.
 Report ≤ 5 lines: `Backlog merge: <n> groups united (<a> → <b> open items, <w1> → <w2> words), <m> maybe groups in <note>`, the commit, the `--lost` result.
 
 - Facts in the brief (a feature is built, a path or number, "X already does Y") are claims: check each with one command before you build on it, and report any that is wrong.
-- Git: only add new commits of your own named paths, as `git diff HEAD -- <paths>` (stop and report if it shows hunks that are not yours, e.g. a shared file) then `git commit -m <msg> -- <paths>`; a new file needs `git add <path>` before it, in the same call; never `git commit` without `-- <paths>`; never `git reset`, `rebase`, `commit --amend`, `stash`, or `checkout`/`restore` of files you did not change, and no wip or temporary commits: other agents commit to the same branch at the same time. To undo your own change, edit it back and commit.
+- Git: commit only your own named paths, each commit in a call of its own, after you read the check's exit code (red: no commit; no check: go on) from an earlier call and the hunks of `git diff HEAD -- <paths>` (not yours: stop and report) from the call before it: `git commit -m <msg> -- <paths>`, never without `-- <paths>`; only `git add <path>` for a new file goes before it, in the same call; never `git reset`, `rebase`, `commit --amend`, `stash`, or `checkout`/`restore` of files you did not change, and no wip or temporary commits: other agents commit to the same branch at the same time. To undo your own change, edit it back and commit.
