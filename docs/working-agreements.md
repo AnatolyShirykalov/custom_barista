@@ -66,7 +66,7 @@ Rows: Agent roster, Context diet, Git hygiene, Backlog tidy (monthly), Docs fres
 ## After /wrapup: queue, don't start (2026-11-18)
 *Once the session is wrapped up, new requests are only added to the roadmap/backlog; no new agents are started.*
 **Why:** user wanted a post-wrapup request scheduled, and an agent was launched instead.
-**How to apply:** after `/wrapup`, write the item into "Queued next" (or backlog), commit, push, and say it is queued for the next session.
+**How to apply:** after `/wrapup`, write the item into "Queued next" (or backlog), commit, push as `/roadmap` says ([[batched-push]]), and say it is queued for the next session.
 
 ## Full file paths in replies (`full-paths`, communication; 2026-11-20)
 *Every file mentioned to the user is given as a full absolute path.*
