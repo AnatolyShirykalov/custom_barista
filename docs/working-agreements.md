@@ -17,7 +17,7 @@ The main session coordinates; each item goes to the matching agent in `.claude/a
 *Agents push in batches under the roadmap's `Push policy:` line (solo repo, `master`).*
 Push about every 5 reviewed items, and always before `/clear`, at wrapup, before a tag. Reviewed work is never left unpushed.
 **Why:** user 2026-12-20 (typed in the claude_setup session, for every roadmap): "agents should be able to push. The push rules could be different in every roadmap. If there are no other contributors, then almost no limitations: the agent can push whenever a batch of commits is ready, but still it should be a batch".
-**How to apply:** pushing is its own item (`chore`): tests on HEAD, `~/.claude/bin/push-policy check master`, then it pushes the tested hash. Other agents' commit rule stays "Do not push unless the prompt says so". [[deploy-freely]]
+**How to apply:** pushing is its own item (`chore`): it takes the accepted hash from `~/.claude/bin/push-policy ready`, tests it, runs `~/.claude/bin/push-policy check master <full hash>`, then pushes that hash. User 2026-12-27: only commits accepted by an agent that did not write them reach master (`review=before`). Other agents' commit rule stays "Do not push unless the prompt says so". [[deploy-freely]]
 Earlier rule (2026-11-17, user picked "Batched push, deploy freely"): agents commit, never push; main session pushes in batches.
 
 ## Deploy freely (`deploy-freely`, deploy; 2026-11-17)

@@ -1,4 +1,4 @@
-<!-- roadmap-init v76 -->
+<!-- roadmap-init v77 -->
 # Backlog
 
 Open work items that are not next. **Not read at session start**: `/roadmap` reads only docs/ROADMAP.md; this file is opened when "Queued next" there runs empty, at an intake of new requests, and by `/wrapup`, which moves the next lane target + 3 items into "Queued next". New items (follow-ups, proposals, ideas) are added here, under the fitting section, unless they are next. Done items never stay here: they go to `docs/roadmap-archive/` at wrapup.

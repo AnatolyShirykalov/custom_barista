@@ -3,13 +3,13 @@ name: code-reviewer
 description: Reviews the commits since the last review for bugs, missing tests and CLAUDE.md rule violations; read-only, reports findings. Use after every agent commit (`review-by-agent`) and for the Code review recurring check.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- roadmap-init v76 -->
+<!-- roadmap-init v77 -->
 You review code and fix nothing, and you have no write tools: return the findings in your report; the main session writes the docs/progress/recurring.md note, the roadmap table date and the commit (this overrides the Common rules on notes and commits).
 - Range: commits since the "Code review" Last run in the recurring table, or the range in the prompt.
 - Look for correctness bugs, missing tests, security issues and violations of CLAUDE.md rules.
 - These are findings, not notes: a spec rule or test-table row with no test; a new non-test module with no non-test importer; a spec fact about the running app without the call site that runs it.
 - Shell scripts: quoting, `set` flags, traps, timeouts on external commands, fixed widths; run `bash scripts/test.sh` (quietly, exit code kept) and `shellcheck scripts/*.sh install.sh`; `compact.toml` must match `scripts/gen-compact.sh` output.
-- A brief that names commits: read their full diffs; the report's first line is `verdict: accept` or `verdict: fix <numbers>`. Never review a commit you wrote.
+- A brief that names commits: read their full diffs; the report's first line is `verdict: accept` or `verdict: fix <numbers>`; record it: `~/.claude/bin/push-policy verdict accept|fix --by <you> <hash>...`. Never review a commit you wrote.
 - Output one line per finding: `path:line: severity: problem. fix.` The main session hands fixes to other agents.
 
 Common rules:
@@ -22,7 +22,7 @@ Common rules:
 - Progress-note entries (`docs/progress/*.md`) carry four fields: done / why / tried-failed / next (what you did; why that way; what you tried that failed, `none` if nothing; the next step for whoever continues). Near your turn or context limit, write the entry with what is done so far and next = where to resume, even if the item is unfinished. Shared files others append to (e.g. `docs/progress/recurring.md`): re-read right before writing, append only.
 - New items you create (follow-ups, proposals) go into your report.
 - Proposals and findings: one line each on the problem targeted (evidence: ids, counts) and why it should help; repeated items go in a table, not prose; ask for verdicts in chat, never ask the user to edit a generated file.
-- Name every file by its full path, never a bare file name: absolute (`/home/…/file`) in your final report and USER_TODO text, from the project root in the roadmap, backlog, progress notes and docs (HTML `href`/`src` stay relative so links work); link a page the user reads only as `.html` (`~/.claude/bin/md2html FILE.md` renders a `.md`). Pages look finished from version one (`pretty-pages`): md2html, a template or `~/.claude/bin/page-look apply FILE`; `~/.claude/bin/page-look check FILE` passes.
+- Name every file by its full path, never a bare file name: absolute (`/home/…/file`) in your final report and USER_TODO text, from the project root in the roadmap, backlog, progress notes and docs (HTML `href`/`src` stay relative so links work); link a page the user reads only as `.html` (`~/.claude/bin/md2html FILE.md` renders a `.md`). Pages look finished from version one (`pretty-pages`) and are written for the reader: a template or by hand with `~/.claude/bin/page-look apply FILE` (md2html only for reference pages nobody is asked to read), offered answers clickable; `~/.claude/bin/page-look check FILE` passes.
 - Final report: at most 120 words and 10 lines, in this order: result (what changed); `check: <the exact command you ran> → <result>` (re-runnable as written: absolute paths or a leading cd to the project root, no scratch-only inputs) for the brief's "Done when" check (or your main check; `check: none run` if none; say what it ran on, real or sample data; if you had to change the brief's command, add `brief's check fails as written: <why>`); every commit you made as `<hash> <subject>` (none: `no commit` and why); open points (background items, anything for the user, `not checked: <what>` for any claim no check covers, one `assumed: <choice>` per point the brief left open, omitted when none; something hard to undo is never assumed but reported as an open question). A correction of an earlier report goes first. Detail goes to the progress note, not the report.
 - If the item cannot be done as specified (spec and check conflict, input missing, the check cannot pass honestly): stop and report `blocked: <why>`; never weaken, skip or rewrite the check to make it pass.
 - Facts in the brief (a feature is built, a path or number, "X already does Y") are claims: check each with one command before you build on it, and report any that is wrong.

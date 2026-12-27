@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- roadmap-init v76 -->
+<!-- roadmap-init v77 -->
 <!-- next-uid: U-12 -->
 <!-- todo-branch: master -->
 <!-- USER_TODO page (roadmap-init template). Open actions for the user only. Editing rules for sessions and agents:
@@ -14,11 +14,13 @@
        A visible change embeds 1-2 screenshots, each with one figcaption (no repeated title line): <figure><img src="RELATIVE/PATH.png" alt="…"><figcaption>what to look at</figcaption></figure>.
        A video is played on the page, never by a player command: <figure class="video"> with <video controls preload="metadata"> (+ poster if one exists), an "open in a tab" link and a span.missing with the absolute path; several videos go in <div class="videos">. src/href relative to this file (realpath --relative-to).
        Build checks name the first build that has them and merge into the one "Next build" item.
-     - Links and images are relative to this file; links go to .html pages only, never .md (render one: ~/.claude/bin/md2html FILE.md; user-todo-caps check md_link). A file the user edits (an inbox) is named by absolute path in <code>, not linked. Optional items: class="todo optional".
+     - Links and images are relative to this file; links go to .html pages only, never .md (user-todo-caps check md_link). A page the user is asked to read is written for them, not a rendered note: a decision page from its template; a result page by hand with ~/.claude/bin/page-look: the result, one picture, what it means, what to answer, about 250 words (md2html only for reference pages). A file the user edits (an inbox) is named by absolute path in <code>, not linked. Optional items: class="todo optional".
      - Paths the user must open are links, never plain text: a page or file is `<a href="file:///ABS/PATH.html">the X page</a>` (absolute file:// for pages outside the project folder, relative inside); a file the user edits stays in <code>. In markdown sources (do:/page: lines) write `[the X page](file:///ABS/PATH.html)` or a bare absolute path (md2html links it). Every Decide item links its decision page. Check: `user-todo-caps` keys `bare_path_text`, `decide_without_page`; `md2html --links SRC.md` lists links lost in the render.
      - Delete done or superseded <li> blocks; never tick them. Delete an item only when it is done (the user answered, or a recorded proof, next rule), replaced (one roadmap line names the successor: "U-12 superseded by U-15: why") or no longer needed (one roadmap line says why). Never for its age: an item over 7 days since its check is re-checked and stays while needed; optional ones may still move to the backlog. Delete with `~/.claude/bin/roadmap-todo rm U-<n> [--file docs/USER_TODO.html]`: it matches the li.todo whose span.uid is exactly that code (U-1 is not U-12) and refuses on 0 or 2+ matches; never delete by a plain string match on the code. Sections without items hide themselves.
      - Closing: the user's answer closes an item. The main session (never a subagent) may also close one on a recorded proof when all four hold: it is an action, not a decision or something only the user can judge; a command run at that moment shows the result and would show something else if the user had not acted; the roadmap records command and output, without secrets; the next reply names the closed item. Else, when an action looks finished (a file exists, a check passes), write "U-<n> looks done, confirm?" in the report; the item stays open.
      - Phone links (`phone-qr`): every link the user is to open on the phone is a <figure class="qr"> with an inline SVG QR code and the plain address below it in <figcaption>: the home-network address, never localhost, and no secrets (keys, tokens) in it. Make it with `phone-qr --html URL|PORT[/PATH]|/PATH` where that helper is installed, else put the output of `printf %s URL | qrencode -t SVG --inline --svg-path --rle` in the figure.
+     - Plain words (`say-what-was-done`): say what changed and what it means; a commit hash only where the user checks something with it, a file only where they open it. A decision says what happens today and what each answer changes.
+     - Clickable answers: where an item offers answers, after its checks: <div class="answers" hidden><button type="button" class="ans" data-line="U-n done">It worked</button></div>, one button per answer; a click copies data-line into the clipboard for the chat. Keep the answers in the text too (the buttons need JavaScript).
      - Actions only, never status: no "agents run X now", "running", "will be done" text; work in progress goes to the roadmap "Running" line or a Background check with its check command. The Docs freshness check greps for it.
      - Size: at most 12 open items; "Now" + "Decide" + "Next build" together at most 5. Over a cap, move the oldest optional items to the backlog file (not deleted: the backlog line keeps the U-code) and say so in the report. Required items over a cap all stay: report the exceeded limit once and suggest which to postpone. Check: `~/.claude/bin/user-todo-caps <this file> --check`.
      - Each item: the h3 is the action plus what to send back ("Start the app 5 times; tell me 'still black' or 'fixed'"; "no reply needed" when nothing comes back), at most 15 words; the steps are visible under it (no folded steps); details at most 40 words, longer text goes to a linked page; the whole item (h3, checks, details) at most 80 words. Tag place, time and date in span.src ("laptop, 10 min, 2026-11-30"); the feature code goes there too, never at the start of the h3.
@@ -95,6 +97,10 @@ figure.device[hidden], p.device[hidden] { display:none; }
 pre { background:var(--codebg); border-radius:5px; padding:8px; overflow-x:auto; font-size:.85rem; }
 #done { color:var(--muted); margin:0 0 30px; }
 footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:12px; }
+/* click-answers */
+.answers { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 4px; } .ans-status { flex-basis:100%; margin:0; font-weight:600; } .ans-status code { white-space:pre-wrap; }
+.answers button.ans { font-size:1rem; min-height:44px; padding:10px 18px; border-color:var(--accent); border-radius:14px; text-align:left; }
+.answers button.ans[aria-pressed="true"] { color:var(--on); background:var(--accent); } .answers button.ans[aria-pressed="true"]::before { content:"\2713\00a0"; }
 /* page-look v1 (source: ~/.claude/bin/page-look; do not edit here) */
 :root { color-scheme:light dark; --bg:#f5f3ee; --fg:#1d1c1a; --muted:#5f5a52; --card:#ffffff; --line:#e2ddd2; --accent:#2456c7; --accent-soft:#e6eefc; --codebg:#f1eee7; --zebra:#faf8f4; --head1:#2456c7; --head2:#7a3fc8; --on:#ffffff; --ok:#17693a; --ok-soft:#e3f4e9; --rec:#17693a; --risk:#8f4a07; --warn-soft:#fdeedb; --now:#b23f0d; --decide:#b02a5b; --build:#2456c7; --outside:#7443b5; --later:#3a6b1f; --shadow:0 1px 2px rgba(20,18,14,.06), 0 6px 20px rgba(20,18,14,.07); }
 @media (prefers-color-scheme: dark) { :root { --bg:#121419; --fg:#e8e6e1; --muted:#a8a399; --card:#1b1e26; --line:#323845; --accent:#8db4ff; --accent-soft:#1f2b45; --codebg:#262b36; --zebra:#1f232c; --head1:#24489a; --head2:#57309a; --on:#14161b; --ok:#6fd397; --ok-soft:#173325; --rec:#6fd397; --risk:#eab06a; --warn-soft:#38291a; --now:#ff9a6b; --decide:#f58bb2; --build:#8db4ff; --outside:#c0a0f0; --later:#9ccd7a; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35); } }
@@ -250,6 +256,54 @@ document.querySelectorAll('main > section').forEach(function (s) {
 if (location.protocol !== 'file:') { var dv = document.getElementById('device'); if (dv) dv.hidden = true; }
 document.getElementById('none').hidden = shown > 0;
 document.getElementById('count').textContent = shown ? total + ' open (optional ones not counted).' : '';
+</script>
+<script>
+/* click-answers: a click copies every chosen line on the page, one per line (data-line, or the field named in data-from); nothing is sent */
+(function () {
+var clicks = 0; /* a clipboard reply that arrives after a newer click or change is dropped */
+document.querySelectorAll('.answers').forEach(function (box) {
+  var out = document.createElement('p'); out.className = 'ans-status'; out.setAttribute('aria-live', 'polite'); box.appendChild(out); box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button.ans'); if (!b) return;
+    var lineOf = function (x) { return x.dataset.line || document.querySelector(x.dataset.from).value; };
+    var back = b.getAttribute('aria-pressed') === 'true' && (b.dataset.line || b.copied === lineOf(b));
+    if (!back && !lineOf(b)) { out.textContent = 'Nothing to copy: the line is empty.'; return; }
+    var click = ++clicks; b.copied = lineOf(b);
+    box.querySelectorAll('button.ans').forEach(function (x) { x.setAttribute('aria-pressed', x === b && !back); });
+    var top = b.getBoundingClientRect().top;
+    document.querySelectorAll('.ans-status').forEach(function (x) { x.textContent = ''; });
+    scrollBy(0, b.getBoundingClientRect().top - top); /* an older text above may have gone: keep the button under the pointer */
+    var all = Array.from(document.querySelectorAll('button.ans[aria-pressed="true"]'), function (x) { return x.copied = lineOf(x); }).filter(Boolean);
+    if (!all.length) { out.textContent = 'Taken back: no answer is chosen now. Do not paste the line copied before.'; return; }
+    var line = all.join('\n'), many = all.length > 1;
+    var say = function (ok) {
+      if (click !== clicks) return;
+      out.textContent = !ok ? 'Could not copy, and nothing was sent. Copy ' + (many ? 'these lines' : 'this line') + ' into the Claude chat: '
+        : many ? 'Copied ' + all.length + ' answers: ' + all.join(', ') + '. Not sent yet: paste them into the Claude chat. Already sent one? Click it again to take it out.' : 'Copied: ' + line + '. Not sent yet: paste it into the Claude chat.';
+      if (ok) return;
+      var c = document.createElement('code'); c.textContent = line; out.appendChild(c); getSelection().selectAllChildren(c);
+    };
+    var old = function () {
+      if (click !== clicks) return;
+      var t = document.createElement('textarea'), ok = false; t.value = line; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (err) {} t.remove(); b.focus(); say(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(line).then(function () { say(true); }, old); else old();
+  });
+});
+/* a generated line that changes after its copy clears only that question's button */
+['input', 'change', 'click'].forEach(function (type) {
+  document.addEventListener(type, function () {
+    document.querySelectorAll('button.ans[data-from][aria-pressed="true"]').forEach(function (b) {
+      if (b.copied === document.querySelector(b.dataset.from).value) return;
+      clicks++; b.setAttribute('aria-pressed', false);
+      document.querySelectorAll('.ans-status').forEach(function (x) { if (/^(Copied|Could not)/.test(x.textContent)) x.textContent = ''; });
+      b.closest('.answers').querySelector('.ans-status').textContent = 'Answer changed: copy again';
+    });
+    document.querySelectorAll('button.ans[data-from]').forEach(function (b) { var s = b.closest('.answers').querySelector('.ans-status'); if (s.textContent.indexOf('Nothing') === 0 && document.querySelector(b.dataset.from).value) s.textContent = ''; });
+  });
+});
+})();
 </script>
 </body>
 </html>
