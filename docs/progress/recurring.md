@@ -339,3 +339,32 @@ Keep: roadmap-init, roadmap, wrapup (used), code-review, simplify, security-revi
 - **why**: kept over the template (listed in `setup-upgrades`): a waited-on request keeps its place, after `/wrapup` only queue, the Done list, deploy freely, code-reviewer writes no files. The triggers of the four project rows are my choice. Specs go to `bar-designer`, everything else to `code-reviewer`: a bar-look designer is no judge of rule texts.
 - **tried-failed**: none.
 - **next**: left to the user: test device (off), a `Goal:` line (none set), other layout (unchanged). User-level tools in `~/.claude/bin` equal their templates. Agent and command changes load in the next session. This commit needs a review by `code-reviewer`. v74 came out at 14:04 during this run: only user-level tools changed (already installed), no project file; so `roadmap-stamp check` prints a v74 line until the files are stamped 74.
+
+## Code review 2026-12-27, range 156e063..ec3fa9b (33 commits)
+
+Reviewed on an exported copy of ec3fa9b: `scripts/test.sh` pass=335 fail=0; `compact.toml` in sync with `scripts/gen-compact.sh`; shellcheck shows no error-level problem in the reviewed scripts (two warnings in `scripts/disk-io.sh`: SC1007 line 24, SC2174 line 50, both harmless).
+Verdict: no high-severity bug. The disk blocks behave as specified; one medium bug in the hover daemon, older than the range.
+
+### Findings (path:line: severity: problem. fix.)
+
+1. scripts/hover-daemon.py:350: medium, reproduced: only `ddc-*`, `disk`, `io` are read fresh. `runner` and `reboot` also print live lists, but their text is cached until explain.sh's mtime changes or the daemon restarts, so the runner tooltip keeps showing the jobs of the first hover. Older than the range (commits 3d0a3b4 and b887d87 touched its neighbours). Fix: add `runner`, `reboot` to the live keys.
+2. scripts/hover-daemon.py:352: medium, reproduced: every text is cut to 6 lines, but runner and reboot are specified at up to 11 (3 legend lines + 8). At most 3 list lines are seen and the "+N more" line is lost. Older than the range (ef80755). Fix: allow 11 lines for these two keys.
+3. scripts/disk2.sh:21: low, reproduced with a fake df that ignores TERM: `timeout 2` waits for df to exit (block took 6.0 s for a 6 s df; `explain.sh disk` 5.0 s, over the daemon's 2 s limit, so no tooltip). With a df stuck in the kernel, "data2 ERR" would never appear and the block would keep its last value (this part only read). A df that dies on TERM is fine: 2.0 s, list 1.6 s. No pile-up seen: each run waits for its df. Unlikely on local ext4. `timeout -k` does not help against a process stuck in the kernel. Fix: `read -t 2` from a process substitution (measured: returns after 2.0 s), plus a guard against starting another df while one is stuck.
+4. scripts/disk-io.sh:51: low, reproduced: when the state file cannot be written, the block shows "R 0.0kB W 0.0kB" forever, as if idle. Fix: show "IO ERR" when the write fails.
+5. scripts/disk-io.sh:50: low, read only: without XDG_RUNTIME_DIR the state goes to the shared /tmp/custom_barista with no ownership check; scripts/monitor-ddc.sh:22 has one (`[ -O "$dir" ]`). Fix: same check.
+6. scripts/monitor-ddc.sh:142 (d730f44): low, reproduced: a detect that keeps failing is repeated every 30 s instead of every 300 s (10 runs against 1 in 300 s of simulated time, old version compared), each up to 15 s, and the block shows a grey " --" instead of being hidden. Retrying is per spec; the rate is not stated there, and the comment at line 57 still says 300 s. Fix: back off after repeated failures, or correct the comment.
+7. Missing tests: low, reproduced by mutation; each change below left `scripts/test.sh` at 335/0:
+   - scripts/disk-io.sh:27, "same device counted once" removed (spec rule)
+   - scripts/disk-io.sh:15, btrfs branch (major 0) disabled (spec rule)
+   - scripts/disk2.sh:17, normal-mode df limit 2 s changed to 20 s (spec D3 "takes over 2 s"; only list mode is tested)
+   - scripts/hover-daemon.py:350, `disk`/`io` no longer read fresh (spec "Tooltip and click")
+
+### Probed and fine
+
+- Disk absent, noauto, not mounted, read-only, emergency_ro, empty df answer: right text and state (tests t6-t9).
+- disk-io: first sample, counters going down, swapped dm numbers, clock set back, gap over 30 s, corrupt state file: 0.0kB for that tick, valid JSON, no huge value. Same device mounted twice counts once; btrfs source works (both by hand).
+- Live run on this machine: both disks and tooltip correct.
+- gen-compact.sh: disk2 in trouble mode, memory not merged onto gpu. Hover keys resolve for every block of both configs.
+- runner-queue.sh colon rule, install.sh i2c check and whitespace guard: read, and their test rows pass.
+- README block list matches the custom blocks in config.toml. No disk_iostats/dm-0 text left outside docs/design, progress notes and the archive.
+- .claude agent/command text and design docs: only searched for stale references, not reviewed line by line.
