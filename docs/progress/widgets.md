@@ -111,6 +111,13 @@ Middle click on every block runs `scripts/explain.sh <name>` (names: kbd load te
 ## 2026-12-27 CHIP-VOL2: review follow-ups and 0-100 in the bar
 
 - done: left click raises at most 16 raw steps and stops at 75, one raising click a second (muted low chip: same rule, unmutes at most 12 dB above its stored level); no notch above 75 and no raising click when the time can't be stored or read back; time taken on arrival; hover lines, 3 lines on error, `info` reads with 1 s; `install.sh` checks amixer; SC2155. By the user's decision the bar shows 0-100 (75 = `86`), dB only in the hover text. Spec adapted, rows c18-c24.
-- why: without the 1 s rule a few fast clicks undo the 12 dB limit before a step is heard. Mutation run: each new rule, when removed, fails its own row.
+- why: without the 1 s rule a few fast clicks undo the 12 dB limit before a step is heard. Mutation run: the rules removed in it failed their own rows, but not every new rule was covered (corrected after the code review): no row tested the absolute-difference rule; c25 does now, see the next entry.
 - tried-failed: a test row with the lock file linked to `/dev/full` never ended (`read` on endless zeros); `/dev/null` instead. A first mutation harness lacked `miss()` and reported nothing.
 - next: bar-designer and code-reviewer review; wheel, click and popup on a real bar not tried.
+
+## 2026-12-27 CHIP-VOL2 review fixes
+
+- done: rows c25 (stored time 0.5 s ahead: stays 75; 9000 s ahead: 79; spec requirement 9 already asked for both). A late event keeps the newer stored time when that is under 1 s ahead, rows c26 (ups 83, clicks 39 for arrivals at 1000, 2000, 1100, 2150 ms; before: 87 and 55). Row c27: clock set back 0.9 s, the guard opens again. Hover text: "once a second" on the click line, the "If low" advice on its own line (6 lines, the popup's limit; c17 checks it). Spec adapted. Deployed; both live bars show ` 86` as before. Took ~14 min (box 11).
+- why: the kept time is always under 1 s ahead, so after a clock set back the guard is shut for 2 s at most; a bigger jump back counts as long ago. Mutations on a copy, chip rows only: signed difference fails c25 (far); a future time always allowed fails c25 (0.5 s), c26, c27; keep-newer removed fails c26; any future time kept fails c25 (far); read-back removed fails c22; 1 s rule removed fails c9, c10, c19-c21, c23, c26; hover wording removed fails c17.
+- tried-failed: none in the script; the first mutation harness had a syntax error and was fixed.
+- next: code-reviewer on this commit; wheel, click and popup on a real bar not tried.

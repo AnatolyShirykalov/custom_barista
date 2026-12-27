@@ -512,7 +512,7 @@ o=$(xp mi_ok fstab_yes io); [ "$o" = $'Disk read (R) and write (W) per second, b
 o=$(xp mi_none fstab_none io); [ "$o" = $'Disk read (R) and write (W) per second\n/  R 0.0kB  W 0.0kB' ] && pass=$((pass+1)) || miss t16-io0 "$o"
 o=$(DISK2_MOUNTINFO=$K/mi_ok DISKIO_SYS=$K/sys1 DISKIO_STATE=/var/tmp "$d/explain.sh" io); [ "$o" = $'Disk read (R) and write (W) per second\nIO ERR' ] && pass=$((pass+1)) || miss t16-ioerr "$o"
 o=$("$d/gen-compact.sh" -); grep -q 'disk2\.sh trouble"' <<<"$o" && ! grep -q 'disk-io\.sh' <<<"$o" && pass=$((pass+1)) || miss t17 "compact disk blocks"
-# CHIP-VOL (c1-c17): fake amixer in testdata/chip; CHIP_AMIXER, CHIP_CARD_DIR and CHIP_SIGNAL=0 always set (never the real mixer)
+# CHIP-VOL (c1-c27): fake amixer in testdata/chip; CHIP_AMIXER, CHIP_CARD_DIR and CHIP_SIGNAL=0 always set (never the real mixer)
 cv=$gd/cv; mkdir -p $cv/card
 chip() { CHIP_AMIXER=${CHIP_AMIXER:-$t/chip/amixer} CHIP_CARD_DIR=${CHIP_CARD_DIR:-$cv/card} CHIP_STATE_DIR=$cv/state CHIP_SIGNAL=0 CHIP_FAKE=$cv "$d/chip-vol.sh" "$@"; }
 cv_set() { echo "$1" >$cv/level; echo "${2:-on}" >$cv/switch; rm -rf $cv/state; : >$cv/log; }
@@ -559,6 +559,14 @@ for s in 200 null; do cv_set 75; mkdir -p $cv/state
   echo 7 >$cv/level; chip normal 2>/dev/null; cv_is c22-$s "7 on"; done
 # c23: the notch counts from its arrival, a slow read does not age it
 cv_set 75; mkdir -p $cv/state; echo $((${EPOCHREALTIME/[.,]/} / 1000 - 600)) >$cv/state/chip-vol.lock; CHIP_DELAY=0.6 chip up; cv_is c23 "75 on"
+# c25: stored time ahead of the notch: 0.5 s = too close, far = clock set back, counts
+for r in 500:75 9000000:79; do cv_set 75; mkdir -p $cv/state; echo $((1000000+${r%:*})) >$cv/state/chip-vol.lock; ups 1 0; cv_is c25-${r%:*} "${r#*:} on"; done
+# c26: a late event (third) does not make the next raise count too early
+at() { local a=$1 i; shift; for i; do CHIP_NOW_MS=$i chip $a; done; }
+cv_set 75; at up 1000 2000 1100 2150; cv_is c26-up "83 on"
+cv_set 7; at normal 1000 2000 1100 2150; cv_is c26-click "39 on"
+# c27: clock set back by 0.9 s: held back, open again 1 s after the stored time
+cv_set 75; at up 10000 9100 9500; cv_is c27 "79 on"; at up 11000; cv_is c27 "83 on"
 cv_set 75; o=$(CHIP_MODE=fail chip info); [ "$(wc -l <<<"$o")" = 3 ] && ! grep -qE 'Scroll|click' <<<"$o" && pass=$((pass+1)) || miss c24 "$o"
 t0=$(date +%s%N); o=$(CHIP_MODE=sleep chip info); ms=$((($(date +%s%N)-t0)/1000000))
 (( ms < 1800 )) && grep -q 'amixer failed' <<<"$o" && pass=$((pass+1)) || miss c24 "hang ${ms}ms $o"
@@ -569,6 +577,6 @@ for f in config.toml compact.toml; do
     pass=$((pass+1)) || miss c16 "$f"
 done
 cv_set 75; o=$(CHIP_AMIXER=$t/chip/amixer CHIP_CARD_DIR=$cv/card CHIP_FAKE=$cv "$d/explain.sh" chipvol)
-[ "$(wc -l <<<"$o")" = 5 ] && grep -q 'Now 86 of 100 (-9 dB), on. Normal: 86, grey' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
+[ "$(wc -l <<<"$o")" = 6 ] && grep -q 'Now 86 of 100 (-9 dB), on. Normal: 86, grey' <<<"$o" && grep -q '^Left click: to 86 (19 up at most, once a second), unmute\.$' <<<"$o" && pass=$((pass+1)) || miss c17 "$o"
 [ "$(DISPLAY="" python3 "$d/hover-daemon.py" --selftest 2>&1 | grep -c '[0-9]:chipvol')" = 2 ] && grep -q 'key in (.*"chipvol")' "$d/hover-daemon.py" && pass=$((pass+1)) || miss c17 "key lookup / re-read"
 echo "pass=$pass fail=$fail"; [ $fail -eq 0 ]

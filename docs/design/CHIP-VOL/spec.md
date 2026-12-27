@@ -40,8 +40,8 @@ Today: `docs/design/CHIP-VOL/img/dp0-today.png`, `docs/design/CHIP-VOL/img/dp2-t
 6. Read: one call, `LC_ALL=C timeout 2 "$amixer" -c Generic_1 sget Master`; parse `Limits: Playback 0 - 87` and `Playback <v> [..%] [..dB] [on|off]`. Test the card directory first and don't call amixer without it. No state file for the level, no cache, no background worker, never `alsactl monitor`, never a process that stays (S1 in `docs/roadmap-archive/2026-11.md`: an open card blocks the codec setup).
 7. Refresh: `interval = 5`, `signal = 8` (7 is monitor-ddc). An outside change shows within 5 s. After its own write the script runs `pkill -u "$UID" -RTMIN+8 -x i3status-rs`, so the other bar follows at once.
 8. Scroll: 4 raw steps = 3 dB per notch, so the shown number moves by 4 or 5. A step that would cross 75 lands on 75 (73 up -> 75, 77 down -> 75). Limits 0 and 87. No write when the value does not change. While muted, scroll changes the level and the field stays `MUT`.
-9. **Loudness guard.** From below, scrolling up stops at 75. At 75 or above, an up notch counts only if the previous up notch or raising click (counted or not) is 1000 ms or more away. One fast flick from normal or above therefore gains one notch (3 dB) at most; the top (87, 0 dB) is three separate slow notches above normal. Down is never held back. The time is taken when the notch arrives (before the lock and the read) and compared as an absolute difference, so a stored time far in the future (clock set back) counts as long ago. If the time cannot be stored and read back, the notch does not count.
-10. Scroll handling runs under `flock -w 1` on `chip-vol.lock` in the state directory: read the level, compute, write; for `up` and a raising click also store the time in ms in that file, every time. No lock within 1 s: drop the notch. Every notch of a fast scroll counts, because each one reads the real level under the lock. State directory: `$XDG_RUNTIME_DIR/custom_barista`, else `/tmp/custom_barista-$UID`, with the ownership check of `scripts/monitor-ddc.sh`. Time: `${EPOCHREALTIME/[.,]/}` / 1000 (the separator can be a comma).
+9. **Loudness guard.** From below, scrolling up stops at 75. At 75 or above, an up notch counts only if the previous up notch or raising click (counted or not) is 1000 ms or more away. One fast flick from normal or above therefore gains one notch (3 dB) at most; the top (87, 0 dB) is three separate slow notches above normal. Down is never held back. The time is taken when the notch arrives (before the lock and the read) and compared as an absolute difference, so a stored time under 1 s ahead is too close and one 1 s or more ahead (clock set back) counts as long ago. An event that arrives late (stored time under 1 s ahead) does not count and leaves the newer stored time in place, so the next raise is not counted too early; after a clock set back by under 1 s the guard opens again within 2 s. If the time cannot be stored and read back, the notch does not count.
+10. Scroll handling runs under `flock -w 1` on `chip-vol.lock` in the state directory: read the level, compute, write; for `up` and a raising click also store the time in ms in that file, every time except for a late event (requirement 9). No lock within 1 s: drop the notch. Every notch of a fast scroll counts, because each one reads the real level under the lock. State directory: `$XDG_RUNTIME_DIR/custom_barista`, else `/tmp/custom_barista-$UID`, with the ownership check of `scripts/monitor-ddc.sh`. Time: `${EPOCHREALTIME/[.,]/}` / 1000 (the separator can be a comma).
 11. Write: `timeout 2 "$amixer" -q -c Generic_1 cset name='Master Playback Volume' <n>`, output to /dev/null. A failed write needs no state: the next render shows the real level.
 12. Left click (`normal`): under the same lock. Below 75 the level goes up by 16 steps (12 dB) at most and stops at 75; at 75 or above it goes to 75. Then `cset name='Master Playback Switch' on`; if the level write fails, don't switch on. A muted low chip follows the same rule: it unmutes at most 12 dB above its stored level. A raising click (from below 75) follows the 1 s rule of requirement 9, because fast clicks would otherwise undo the 12 dB limit before a step is heard; a click that does not count writes nothing.
 13. Right and middle click: nothing. The chip's mute gets no button, because a forgotten mute is the trouble this block is there to show; the normal volume next to it already has one.
@@ -78,7 +78,8 @@ Sound chip's own level (ALC1220 Master), after the normal volume. 100 = full.
 Now 86 of 100 (-9 dB), on. Normal: 86, grey; anything else is yellow.
 Not for USB or HDMI sound.
 Scroll: about 5 per notch; a fast scroll up stops near normal.
-Left click: to 86 (19 up at most), unmute. If low: lower normal volume first.
+Left click: to 86 (19 up at most, once a second), unmute.
+If low: lower normal volume first.
 ```
 Line 2 when muted: `Now muted (level 86 of 100, -9 dB). Normal: ...`. S4: three lines, line 1, `amixer failed: level unknown.` and line 3 (no scroll or click lines); `info` gives `amixer` 1 s, so a hang shows this within the hover daemon's 2 s. S5: the single line `No ALC1220 sound chip on this machine.`
 
@@ -104,11 +105,14 @@ The fake keeps level and switch in files, logs its arguments, answers `sget Mast
 | c14 | up, down, normal in the c4 and c5 cases | no `cset` in the log |
 | c15 | off, down from 75 | level 71, still off, `MUT` |
 | c16 | both config files | one `command` with `chip-vol.sh` each, directly after `sound`; no `hide_when_empty` in it; signal 8 used by no other block |
-| c17 | `explain.sh chipvol`; hover key lookup | 5 lines with `Now 86 of 100 (-9 dB)`; both files map to `chipvol`; the text is read again on every popup |
+| c17 | `explain.sh chipvol`; hover key lookup | 6 lines with `Now 86 of 100 (-9 dB)` and `once a second`; both files map to `chipvol`; the text is read again on every popup |
 | c18-c19 | `normal` from 7, 58, 70, 87; 5 clicks 200 ms and 1000 ms apart from 7 | 23, 74, 75, 75; 23 and 75 |
 | c20-c21 | from 75, 30 ups 50 ms apart; 2 ups 999 ms apart | 79; 79 |
 | c22-c23 | time not readable or not storable; time 600 ms old and a read taking 600 ms | no notch above 75, no raising click |
 | c24 | `info` with a failing and a hanging fake | 3 lines, no scroll or click line; hang answered under 1.8 s |
+| c25 | from 75, one up, stored time 0.5 s ahead; 9000 s ahead | 75; 79 |
+| c26 | events at 1000, 2000, 1100, 2150 ms: ups from 75; clicks from 7 | 83; 39 |
+| c27 | from 75, ups at 10000, 9100, 9500 ms (clock set back 0.9 s), then 11000 | 79; then 83 |
 
 Existing row to change: "D5-R groups" merge flags 10 -> 11 (DP-0) and 7 -> 8 (DP-2). `README.md`: one line for the script next to `monitor-ddc.sh`, and `amixer` (alsa-utils) in the runtime deps.
 

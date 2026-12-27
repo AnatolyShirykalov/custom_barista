@@ -52,17 +52,20 @@ info() {
   fi
   echo 'Not for USB or HDMI sound.'
   echo 'Scroll: about 5 per notch; a fast scroll up stops near normal.'
-  echo "Left click: to $(pct $NORMAL) (19 up at most), unmute. If low: lower normal volume first."
+  echo "Left click: to $(pct $NORMAL) (19 up at most, once a second), unmute."
+  echo 'If low: lower normal volume first.'
 }
 
 # loudness guard: stores this raise's time; true only if it was stored and the raise before is 1 s or more away
-# (either way: parallel ones can store out of order; a time far in the future = clock set back, counts as long ago)
+# (either way: parallel ones can come out of order; a time 1 s or more ahead = clock set back, counts as long ago).
+# A late one leaves the newer time in place; that time is under 1 s ahead, so the guard opens again within 2 s.
 spaced() {
-  local last= back= d
-  read -r last <"$lock"; echo "$now" >"$lock"; read -r back <"$lock"
-  [ "$back" = "$now" ] || return 1
-  [[ $last =~ ^[0-9]+$ ]] || return 0
-  d=$((now - last)); [ ${d#-} -ge 1000 ]
+  local last= back= d=1000
+  read -r last <"$lock"
+  [[ $last =~ ^[1-9][0-9]*$ ]] && d=$((now - last))
+  [ $d -lt 0 ] && [ $d -gt -1000 ] && return 1
+  echo "$now" >"$lock"; read -r back <"$lock"
+  [ "$back" = "$now" ] && [ ${d#-} -ge 1000 ]
 } 2>/dev/null
 
 # runs under the lock (fd 9 = the lock file, which holds the time in ms of the last up notch or raising click)
